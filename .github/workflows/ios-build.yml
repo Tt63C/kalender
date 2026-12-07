@@ -1,0 +1,71 @@
+# Builds an unsigned .ipa on a GitHub-hosted macOS runner (no Mac needed, PROMPT.md §9).
+# Start manually: GitHub → Actions → "iOS build" → Run workflow → variant.
+# Public repository: macOS minutes are free. Native rebuilds are only needed when native code,
+# plugins or native dependencies change; JS changes reach the dev client over Wi-Fi.
+name: iOS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: 'dev = Entwicklungs-Client, release = Alltags-App'
+        type: choice
+        options: [dev, release]
+        default: dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ inputs.variant }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ inputs.variant }} .ipa
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      APP_VARIANT: ${{ inputs.variant }}
+      OUTPUT_DIR: ${{ github.workspace }}/build-output
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Record start time
+        run: echo "BUILD_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Build
+        id: build
+        run: bash scripts/ci/build-ios.sh
+
+      - name: Upload .ipa
+        uses: actions/upload-artifact@v7
+        with:
+          name: Kalender-${{ inputs.variant }}-${{ github.run_number }}
+          path: ${{ steps.build.outputs.ipa_path }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Summary
+        if: always()
+        run: |
+          minutes=$(( ( $(date +%s) - BUILD_STARTED + 59 ) / 60 ))
+          {
+            echo "## iOS-Build (${APP_VARIANT})"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Ergebnis | ${{ job.status }} |"
+            echo "| Dauer (macOS-Minuten) | ca. ${minutes} min |"
+            echo "| Xcode | ${{ steps.build.outputs.xcode_version || '–' }} |"
+            echo "| Kosten | 0 € (öffentliches Repository: unbegrenzte Minuten auf Standard-Runnern) |"
+            echo ""
+            echo "Die .ipa liegt unten unter **Artifacts** (14 Tage). Installation: docs/INSTALL.md."
+          } >> "$GITHUB_STEP_SUMMARY"

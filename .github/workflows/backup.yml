@@ -1,0 +1,65 @@
+# Weekly database backup (Supabase Free has no backups, PROMPT.md §9).
+# The repository is PUBLIC and workflow artifacts can be downloaded by any signed-in GitHub user,
+# so the dump is encrypted with AES-256 (GPG, passphrase from the BACKUP_PASSPHRASE secret)
+# before it is uploaded. Decrypting is described in docs/INSTALL.md.
+# Storage files (attachments) are not part of this dump.
+name: Supabase backup
+
+on:
+  schedule:
+    - cron: '41 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [[ -z "$SUPABASE_DB_URL" || -z "$BACKUP_PASSPHRASE" ]]; then
+            echo "::notice::Backup übersprungen – SUPABASE_DB_URL oder BACKUP_PASSPHRASE fehlt (siehe docs/INSTALL.md)"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif (( ${#BACKUP_PASSPHRASE} < 20 )); then
+            echo "::error::BACKUP_PASSPHRASE muss mindestens 20 Zeichen lang sein."
+            exit 1
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v7
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version: 26
+
+      - name: Dump and encrypt
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          mkdir "$work/backup"
+          npx --yes supabase@3.5.0 db dump --db-url "$SUPABASE_DB_URL" -f "$work/backup/schema.sql"
+          npx --yes supabase@3.5.0 db dump --db-url "$SUPABASE_DB_URL" --data-only -f "$work/backup/data.sql"
+          npx --yes supabase@3.5.0 db dump --db-url "$SUPABASE_DB_URL" --role-only -f "$work/backup/roles.sql"
+          tar -czf "$work/backup.tar.gz" -C "$work" backup
+          name="kalender-backup-$(date -u +%Y-%m-%d).tar.gz.gpg"
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 -o "$name" "$work/backup.tar.gz" <<< "$BACKUP_PASSPHRASE"
+          rm -rf "$work"
+          ls -lh "$name"
+          echo "BACKUP_FILE=$name" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.config.outputs.ready == 'true'
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: ${{ env.BACKUP_FILE }}
+          if-no-files-found: error
+          retention-days: 90

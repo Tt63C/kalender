@@ -99,6 +99,35 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
 - Empfehlung nach dem ersten Login: im Dashboard „Allow new users to sign up“ ausschalten (Single-User).
 - Routen-Schutz mit `Stack.Protected` (expo-router 58).
 
+### PWA
+
+- `web.output: "single"` + eigenes `public/index.html` (Manifest-Link, SW-Registrierung nicht auf localhost).
+- Service Worker mit `workbox-cli 7.4.1` (`generateSW`, SPA-Fallback auf `/index.html`, `skipWaiting`/`clientsClaim`),
+  wie im Expo-PWA-Guide. Link: https://docs.expo.dev/guides/progressive-web-apps/
+- `public/_headers`: `sw.js`, `index.html`, `manifest.json` immer revalidieren; gehashte Bundles 1 Jahr cachen.
+- **Icons einzeln importieren** (`lucide-react-native/icons/<name>` über `src/shared/ui/icons.ts`, per ESLint erzwungen):
+  Metro hat kein Tree-Shaking, der Barrel-Import brachte alle Icons ins Bundle (Precache 5,5 → 3,2 MB).
+- Cloudflare Pages statt Workers Static Assets: Cloudflare empfiehlt für neue Projekte Workers, Pages ist aber weiter
+  unterstützt und kostenlos, braucht keine `wrangler.toml` und liefert für SPAs ohne `404.html` automatisch `index.html`.
+  Link: https://developers.cloudflare.com/pages/ · https://developers.cloudflare.com/workers/static-assets/migrate-from-pages/
+
+### CI / Workflows
+
+- Node 26 (LTS seit Oktober 2026) über `.nvmrc`. Link: https://nodejs.org/en/blog/release/v26.0.0
+- Actions (Stand 07.12.2026): `actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`,
+  `cloudflare/wrangler-action@v4` (Test prüft die Majors).
+- iOS-Build in `scripts/ci/build-ios.sh` – genutzt von GitHub Actions **und** `codemagic.yaml` (Fallback, `mac_mini_m2`).
+  Wählt die neueste stabile Xcode-26.x auf dem Runner, bricht bei Xcode < 26.4 ab. Dev-Variante = Debug (Dev-Client),
+  Release = Release (JS gebündelt, braucht Supabase-Secrets).
+  Link: https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/
+- **Backup verschlüsselt:** Im öffentlichen Repo kann jeder angemeldete GitHub-Nutzer Artefakte laden. Der Dump wird mit
+  GPG (AES-256, Passphrase-Secret ≥ 20 Zeichen) verschlüsselt, Klartext vor dem Upload gelöscht. Entschlüsseln unter Windows
+  mit dem GPG aus Git for Windows (getestet). Storage-Dateien sind nicht enthalten.
+- `SUPABASE_DB_URL` muss der **Session-Pooler**-String sein (GitHub-Runner haben kein IPv6, die Direktverbindung ist IPv6).
+- Workflows ohne konfigurierte Secrets überspringen sich mit Hinweis statt rot zu werden.
+- Keepalive ruft `ping()` per REST mit dem Publishable Key. GitHub deaktiviert Zeitpläne in öffentlichen Repos nach 60 Tagen
+  ohne Repo-Aktivität (Hinweis in INSTALL.md).
+
 ### iOS-Build-Runner `macos-26`
 
 - GitHub-hosted Runner `macos-26` (arm64) ist GA (26.02.2026), Default-Xcode 26.6 → erfüllt Xcode ≥ 26.4.

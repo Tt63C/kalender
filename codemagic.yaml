@@ -1,0 +1,41 @@
+# Fallback iOS build on Codemagic's free tier (mac_mini_m2) with the same script as GitHub Actions.
+# Only needed if GitHub's macOS runners are unavailable. Secrets: create an environment variable
+# group "supabase" in the Codemagic UI with EXPO_PUBLIC_SUPABASE_URL and
+# EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY (see docs/INSTALL.md).
+# https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/
+workflows:
+  ios-dev:
+    name: iOS dev client (.ipa, unsigned)
+    instance_type: mac_mini_m2
+    max_build_duration: 75
+    environment:
+      xcode: latest
+      node: 26
+      groups:
+        - supabase
+      vars:
+        APP_VARIANT: dev
+        OUTPUT_DIR: build-output
+    scripts:
+      - name: Build
+        script: bash scripts/ci/build-ios.sh
+    artifacts:
+      - build-output/*.ipa
+
+  ios-release:
+    name: iOS release (.ipa, unsigned)
+    instance_type: mac_mini_m2
+    max_build_duration: 75
+    environment:
+      xcode: latest
+      node: 26
+      groups:
+        - supabase
+      vars:
+        APP_VARIANT: release
+        OUTPUT_DIR: build-output
+    scripts:
+      - name: Build
+        script: bash scripts/ci/build-ios.sh
+    artifacts:
+      - build-output/*.ipa
