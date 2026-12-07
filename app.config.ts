@@ -1,0 +1,87 @@
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+/**
+ * Two iOS variants share one codebase (PROMPT.md §9):
+ * - dev:     development client that loads JS over Wi-Fi from the Windows PC
+ * - release: bundled JS for daily use
+ * The bundle identifiers must never change: free Apple-ID sideloading keeps app data
+ * across the weekly re-signing only while the identifier stays identical.
+ */
+const BUNDLE_ID_RELEASE = 'de.elkalender.app';
+const BUNDLE_ID_DEV = `${BUNDLE_ID_RELEASE}.dev`;
+
+type AppVariant = 'dev' | 'release';
+
+function resolveVariant(raw: string | undefined): AppVariant {
+  if (raw === undefined || raw === '' || raw === 'dev') return 'dev';
+  if (raw === 'release') return 'release';
+  throw new Error(`Unknown APP_VARIANT "${raw}". Expected "dev" or "release".`);
+}
+
+const variant = resolveVariant(process.env.APP_VARIANT);
+const isDev = variant === 'dev';
+
+/** German permission texts for Info.plist (PROMPT.md §9). */
+const infoPlist = {
+  NSCalendarsFullAccessUsageDescription:
+    'Kalender zeigt deine iCloud-Termine an und legt Termine in den Kalendern an, die du ausgewählt hast.',
+  NSContactsUsageDescription:
+    'Kalender importiert auf deinen Wunsch einzelne Kontakte als Personen, um sie mit Terminen zu verknüpfen.',
+  NSLocationWhenInUseUsageDescription:
+    'Kalender nutzt deinen Standort für das Wetter am Morgen und zur Berechnung der Fahrzeit.',
+  NSCameraUsageDescription:
+    'Kalender nutzt die Kamera für Fotos als Dateianhang, für Dispos und für deinen Kleiderschrank.',
+  NSPhotoLibraryUsageDescription:
+    'Kalender greift auf deine Fotos zu, damit du Bilder an Termine, Notizen und Listen anhängen kannst.',
+  NSAlarmKitUsageDescription:
+    'Kalender stellt Wecker für dich – auch den Smart-Wake-Wecker, der sich nach deinem ersten Termin richtet.',
+  NSLocalNetworkUsageDescription:
+    'Kalender verbindet sich im Entwicklungsmodus mit dem Entwicklungsrechner in deinem WLAN.',
+  ITSAppUsesNonExemptEncryption: false,
+};
+
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...config,
+  name: isDev ? 'Kalender Dev' : 'Kalender',
+  slug: 'kalender',
+  version: '0.1.0',
+  orientation: 'portrait',
+  icon: './assets/images/icon.png',
+  scheme: isDev ? 'kalender-dev' : 'kalender',
+  userInterfaceStyle: 'dark',
+  backgroundColor: '#0B0B0C',
+  ios: {
+    bundleIdentifier: isDev ? BUNDLE_ID_DEV : BUNDLE_ID_RELEASE,
+    deploymentTarget: '26.0',
+    supportsTablet: false,
+    icon: './assets/images/icon.png',
+    infoPlist,
+  },
+  web: {
+    output: 'single',
+    favicon: './assets/images/favicon.png',
+    name: 'Kalender',
+    shortName: 'Kalender',
+    lang: 'de',
+    themeColor: '#0B0B0C',
+    backgroundColor: '#0B0B0C',
+  },
+  plugins: [
+    'expo-router',
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: '#0B0B0C',
+        image: './assets/images/splash-icon.png',
+        imageWidth: 96,
+      },
+    ],
+  ],
+  experiments: {
+    typedRoutes: true,
+    reactCompiler: true,
+  },
+  extra: {
+    appVariant: variant,
+  },
+});
