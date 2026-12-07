@@ -80,6 +80,25 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
   `tests/node/sqlite-migrations.test.mjs` führt die generierten Migrationen in echtem SQLite (`node:sqlite`) aus.
   Link: https://zod.dev/api
 
+### Login: E-Mail-OTP (6-stelliger Code)
+
+- Versionen: `@supabase/supabase-js 2.120.0`, `@react-native-async-storage/async-storage 2.2.0`,
+  `expo-secure-store ~58.0.3`, `aes-js 3.1.2`, `react-native-url-polyfill 4.0.0`.
+- `signInWithOtp({ email, options: { shouldCreateUser: true } })` + `verifyOtp({ email, token, type: 'email' })`.
+  E-Mail-Templates „Magic link or OTP“ **und** „Confirm sign up“ müssen `{{ .Token }}` statt Link enthalten.
+  Keine Magic Links → keine Associated Domains, `detectSessionInUrl: false`.
+  Link: https://supabase.com/docs/guides/auth/auth-email-passwordless
+- **Session-Speicher iOS:** Muster „LargeSecureStore“ aus der Supabase-Expo-Anleitung (AES-256-CTR, Schlüssel im Keychain,
+  Chiffrat in AsyncStorage; pro Schreibvorgang neuer Schlüssel). Zufall über `expo-crypto.getRandomBytes` statt
+  `react-native-get-random-values`. Web: Standard-`localStorage` von supabase-js.
+  Link: https://supabase.com/docs/guides/getting-started/tutorials/with-expo-react-native
+- Token-Refresh nur im Vordergrund (`startAutoRefresh`/`stopAutoRefresh` über `AppState`).
+- Abmelden mit `scope: 'local'` (funktioniert auch offline).
+- Env-Variablen: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (neuer Publishable Key `sb_publishable_…`;
+  statt des Legacy-Anon-Keys). Fehlen sie, zeigt die App einen deutschen Einrichtungshinweis statt abzustürzen.
+- Empfehlung nach dem ersten Login: im Dashboard „Allow new users to sign up“ ausschalten (Single-User).
+- Routen-Schutz mit `Stack.Protected` (expo-router 58).
+
 ### iOS-Build-Runner `macos-26`
 
 - GitHub-hosted Runner `macos-26` (arm64) ist GA (26.02.2026), Default-Xcode 26.6 → erfüllt Xcode ≥ 26.4.
