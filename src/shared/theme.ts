@@ -1,0 +1,78 @@
+/**
+ * Design tokens – "Minimal Dark" (PROMPT.md §8).
+ * All UI code reads colors, spacing and type from here; no inline hex values elsewhere.
+ */
+
+export const colors = {
+  background: '#0B0B0C',
+  surface: '#151517',
+  surface2: '#1E1E21',
+  line: '#2A2A2E',
+  text: '#F2F2F3',
+  textMuted: '#9A9AA0',
+  accent: '#7C9CFF',
+  danger: '#FF7A7A',
+  onAccent: '#0B0B0C',
+} as const;
+
+export type ColorToken = keyof typeof colors;
+
+/**
+ * Palette for user-defined areas. Every color has a contrast ratio of at least 4.5:1
+ * on `colors.surface` (verified in theme.test.ts).
+ */
+export const areaColors = [
+  { key: 'blue', label: 'Blau', hex: '#7C9CFF' },
+  { key: 'red', label: 'Rot', hex: '#FF7A7A' },
+  { key: 'orange', label: 'Orange', hex: '#FFA552' },
+  { key: 'yellow', label: 'Gelb', hex: '#F5D04A' },
+  { key: 'green', label: 'Grün', hex: '#7BD88F' },
+  { key: 'teal', label: 'Türkis', hex: '#4FD1C5' },
+  { key: 'sky', label: 'Himmelblau', hex: '#5CC8FF' },
+  { key: 'purple', label: 'Violett', hex: '#B392F0' },
+  { key: 'pink', label: 'Pink', hex: '#F28BD0' },
+  { key: 'sand', label: 'Sand', hex: '#C9A27E' },
+  { key: 'lime', label: 'Limette', hex: '#A3E635' },
+  { key: 'slate', label: 'Schiefer', hex: '#9AA5B1' },
+] as const;
+
+export type AreaColor = (typeof areaColors)[number];
+
+/** 4-pt grid. */
+export const space = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  xxl: 32,
+  xxxl: 48,
+} as const;
+
+export const radius = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  pill: 999,
+} as const;
+
+/** Minimum touch target (Apple HIG). */
+export const touchTarget = 44;
+
+export const fontSize = {
+  caption: 12,
+  small: 14,
+  body: 16,
+  title: 20,
+  headline: 28,
+} as const;
+
+export const fontWeight = {
+  regular: '400',
+  medium: '500',
+  semibold: '600',
+  bold: '700',
+} as const;
+
+/** Breakpoint for the desktop layout of the PWA (PROMPT.md §7.17). */
+export const desktopMinWidth = 1024;
