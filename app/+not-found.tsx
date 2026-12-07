@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CircleHelp } from 'lucide-react-native';
+import { CircleHelp } from '@/shared/ui/icons';
 
 import { Button } from '@/shared/ui/Button';
 import { EmptyState } from '@/shared/ui/EmptyState';

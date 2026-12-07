@@ -1,4 +1,4 @@
-import { LayoutGrid } from 'lucide-react-native';
+import { LayoutGrid } from '@/shared/ui/icons';
 
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { Screen } from '@/shared/ui/Screen';

@@ -1,4 +1,4 @@
-import { Wrench } from 'lucide-react-native';
+import { Wrench } from '@/shared/ui/icons';
 
 import { AppText } from './AppText';
 import { Card } from './Card';

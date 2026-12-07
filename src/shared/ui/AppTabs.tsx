@@ -1,5 +1,5 @@
 import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
-import { CalendarDays, LayoutGrid, Settings, Sun, type LucideIcon } from 'lucide-react-native';
+import { CalendarDays, LayoutGrid, Settings, Sun, type LucideIcon } from '@/shared/ui/icons';
 import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 

@@ -17,4 +17,21 @@ module.exports = defineConfig([
       'src/db/migrations/*',
     ],
   },
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['src/shared/ui/icons.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'lucide-react-native',
+              message: "Import icons from '@/shared/ui/icons' (the barrel bundles every icon).",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);

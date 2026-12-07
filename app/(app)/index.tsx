@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { CalendarCheck } from 'lucide-react-native';
+import { CalendarCheck } from '@/shared/ui/icons';
 
 import { formatLongDate, greetingFor } from '@/shared/utils/date';
 import { Button } from '@/shared/ui/Button';

@@ -15,7 +15,7 @@
     "format:check": "prettier --check .",
     "icons": "node scripts/generate-icons.mjs",
     "db:generate": "drizzle-kit generate",
-    "web:export": "expo export -p web"
+    "web:export": "expo export -p web && workbox generateSW workbox-config.js"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -66,7 +66,8 @@
     "jest-expo": "~58.0.16",
     "prettier": "^3.10.2",
     "sharp": "^0.35.6",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "workbox-cli": "^7.4.1"
   },
   "jest": {
     "preset": "jest-expo",
