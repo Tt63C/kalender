@@ -4,18 +4,18 @@ Quelle: `PROMPT.md` §10. Abhaken erst, wenn die Definition of Done (§11) erfü
 
 ## Phase 0 – Fundament
 
-- [ ] Repo, `CLAUDE.md`, `docs/` (ROADMAP, DECISIONS)
-- [ ] Expo-Projekt (SDK 58, TypeScript strict, iOS + Web, Varianten dev/release)
-- [ ] ESLint, Prettier, Jest
-- [ ] Theme / Design-Tokens (12 Bereichsfarben, Kontrast-Test)
-- [ ] Navigationsgerüst (expo-router)
-- [ ] Supabase: Migrationen, RLS, Trigger, Storage-Bucket, `ping()`
-- [ ] zod-Modelle + Drizzle-Schema + Schema-Parität-Test
-- [ ] Login per E-Mail-OTP (6-stelliger Code)
-- [ ] Entitlement-Plugin + CI-Prüfung
-- [ ] CI (Tests), iOS-Build-Workflow (Dev-Client), Keepalive, Backup, Web-Deploy
-- [ ] PWA-Grundgerüst (Manifest, Service Worker) + Deploy auf Cloudflare Pages
-- [ ] `docs/INSTALL.md`
+- [x] Repo, `CLAUDE.md`, `docs/` (ROADMAP, DECISIONS)
+- [x] Expo-Projekt (SDK 58, TypeScript strict, iOS + Web, Varianten dev/release)
+- [x] ESLint, Prettier, Jest
+- [x] Theme / Design-Tokens (12 Bereichsfarben, Kontrast-Test)
+- [x] Navigationsgerüst (expo-router)
+- [x] Supabase: Migrationen, RLS, Trigger, Storage-Bucket, `ping()` (lokal in PGlite getestet; Einspielen: INSTALL 3.2)
+- [x] zod-Modelle + Drizzle-Schema + Schema-Parität-Test
+- [ ] Login per E-Mail-OTP (6-stelliger Code) – Code fertig + getestet, echter Login braucht Supabase-Projekt
+- [x] Entitlement-Plugin + CI-Prüfung
+- [ ] CI (Tests), iOS-Build-Workflow (Dev-Client), Keepalive, Backup, Web-Deploy – Workflows fertig, erster Lauf nach Push + Secrets
+- [ ] PWA-Grundgerüst (Manifest, Service Worker) + Deploy auf Cloudflare Pages – Grundgerüst fertig, Deploy braucht Cloudflare-Account
+- [x] `docs/INSTALL.md`
 - [ ] **Abnahme:** Dev-Client läuft per Sideload auf dem iPhone, Login per Code klappt, Web-Version erreichbar und in Edge installierbar
 
 ## Phase 1 – Kalender-Kern & Sync
