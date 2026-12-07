@@ -8,8 +8,9 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint --max-warnings 0",
-    "test": "jest",
+    "test": "jest && npm run test:db",
     "test:watch": "jest --watch",
+    "test:db": "node --test supabase/tests/",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "icons": "node scripts/generate-icons.mjs",
@@ -39,6 +40,7 @@
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.2",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
@@ -57,7 +59,7 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/dist/",
-      "/supabase/functions/"
+      "/supabase/"
     ]
   }
 }

@@ -37,6 +37,34 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
 - SDK 58 setzt `web.output` im Template auf `server`. Cloudflare Pages hostet statische Dateien → `web.output: "single"`
   (eine `index.html`, Client-Routing). Kein Server-Rendering nötig (Daten liegen hinter Login).
 
+### Deployment Target über `ios.deploymentTarget` (nicht expo-build-properties)
+
+- In SDK 58 ist `ios.deploymentTarget` eine eingebaute App-Config-Eigenschaft; die Option in expo-build-properties ist
+  laut Doku seit SDK 56 veraltet. Abweichung von PROMPT.md §9 (dort expo-build-properties), Ergebnis identisch: iOS 26.0.
+- Links: https://docs.expo.dev/versions/v58.0.0/config/app/ · https://docs.expo.dev/versions/v58.0.0/sdk/build-properties/
+
+### Supabase-Schema
+
+- Supabase CLI 3.5.0 per `npx supabase@3.5.0` (kein globales Install, kein Docker nötig). Konfiguration jetzt `supabase/config.jsonc`.
+- **Explizite Grants:** Neue Supabase-Projekte geben Tabellen in `public` nicht mehr automatisch für die Data API frei
+  (Default seit 30.05.2026). Die Migration vergibt `select/insert/update/delete` an `authenticated` und entzieht `anon` alles.
+  Link: https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically
+- **RLS-Policies** nur für `authenticated`, Muster `(select auth.uid()) = user_id` (von Supabase empfohlen, Auswertung einmal pro Query).
+  Link: https://supabase.com/docs/guides/database/postgres/row-level-security
+- **Keine Fremdschlüssel zwischen synchronisierten Tabellen:** Offline-Client pusht in beliebiger Reihenfolge, Soft-Deletes
+  dürfen Kinder nicht blockieren. Integrität sichern die Repositories. Nur `user_id → auth.users` mit `on delete cascade`.
+- **`server_updated_at` per `clock_timestamp()`** statt `now()` (PROMPT.md §5 nennt `now()`): `now()` liefert in einer
+  Transaktion für alle Zeilen denselben Wert – bei Batch-Upserts würde Paging per `> cursor` Zeilen überspringen.
+  Gleichstände bleiben trotzdem möglich → **Sync-Engine (Phase 1) paginiert per Keyset `(server_updated_at, id)`**,
+  Index `<tabelle>_sync_idx (user_id, server_updated_at, id)` existiert.
+- **Cursor als String speichern:** Postgres hat Mikrosekunden, JS-`Date` nur Millisekunden – ein Cursor als `Date` würde
+  Zeilen doppelt oder gar nicht liefern.
+- Eindeutigkeit zusätzlich zu §5: `checkins (user_id, day)`, `briefings (user_id, day, kind)`,
+  `calendar_mappings (user_id, ical_calendar_id)`, `external_event_mirror (user_id, external_key)`.
+- **Tests ohne Docker:** `supabase/tests/migrations.test.mjs` führt alle Migrationen in PGlite 0.6.2 (Postgres als WASM)
+  mit minimalen Stubs für `auth`/`storage` aus und prüft RLS, Trigger, Grants, Storage-Policies und `ping()`.
+  Link: https://pglite.dev/docs/
+
 ### iOS-Build-Runner `macos-26`
 
 - GitHub-hosted Runner `macos-26` (arm64) ist GA (26.02.2026), Default-Xcode 26.6 → erfüllt Xcode ≥ 26.4.
