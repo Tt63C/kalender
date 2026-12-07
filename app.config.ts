@@ -67,6 +67,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     backgroundColor: '#0B0B0C',
   },
   plugins: [
+    // Must stay FIRST: mods registered later run earlier, so this one runs last and
+    // removes entitlements that other plugins add (see plugins/withFreeAccountEntitlements.js).
+    './plugins/withFreeAccountEntitlements',
     'expo-router',
     [
       'expo-splash-screen',
