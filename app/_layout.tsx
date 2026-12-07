@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { DatabaseProvider } from '@/db/DatabaseProvider';
 import { colors } from '@/shared/theme';
 
 const navigationTheme: Theme = {
@@ -24,9 +25,13 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider value={navigationTheme}>
           <StatusBar style="light" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-            <Stack.Screen name="(app)" />
-          </Stack>
+          <DatabaseProvider>
+            <Stack
+              screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
+            >
+              <Stack.Screen name="(app)" />
+            </Stack>
+          </DatabaseProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

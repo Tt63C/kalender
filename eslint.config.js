@@ -7,6 +7,14 @@ module.exports = defineConfig([
   expoConfig,
   eslintPluginPrettierRecommended,
   {
-    ignores: ['dist/*', 'coverage/*', 'ios/*', 'android/*', '.expo/*', 'supabase/functions/*'],
+    ignores: [
+      'dist/*',
+      'coverage/*',
+      'ios/*',
+      'android/*',
+      '.expo/*',
+      'supabase/functions/*',
+      'src/db/migrations/*',
+    ],
   },
 ]);

@@ -65,6 +65,21 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
   mit minimalen Stubs für `auth`/`storage` aus und prüft RLS, Trigger, Grants, Storage-Policies und `ping()`.
   Link: https://pglite.dev/docs/
 
+### Lokale DB: expo-sqlite + Drizzle (stabil), Modelle mit zod 4
+
+- Versionen: `expo-sqlite ~58.0.18`, `expo-crypto ~58.0.9`, `drizzle-orm 0.45.4`, `drizzle-kit 0.31.11`, `zod 4.6.7`,
+  `babel-plugin-inline-import 3.0.0`.
+- Die Drizzle-Doku zeigt für Expo die 1.0-RC (`drizzle-orm@rc`). Gewählt ist die **neueste stabile** Version (npm `latest`);
+  das Expo-Setup ist identisch (`driver: 'expo'`, `.sql` per inline-import, Metro `sourceExts += sql`, `useMigrations`).
+  Link: https://orm.drizzle.team/docs/connect-expo-sqlite
+- **Spaltennamen = Property-Namen (snake_case)** in zod, Drizzle und Postgres: Zeilen gehen ohne Umbenennung zwischen
+  Supabase und SQLite hin und her; Fehlerquelle „Mapping“ entfällt. Booleans (0/1) und JSON-Text mappt Drizzle.
+- Migrationen: `npm run db:generate` → `src/db/migrations/` (generiert, von Prettier/ESLint ausgenommen).
+- Web hat keine lokale SQLite (`DatabaseProvider.web.tsx`), gemäß PROMPT.md §4 (WebRepository direkt gegen Supabase).
+- Tests: `schema-parity.test.ts` prüft Tabellen, Spalten und Nullbarkeit zwischen zod ↔ Drizzle ↔ Supabase-SQL;
+  `tests/node/sqlite-migrations.test.mjs` führt die generierten Migrationen in echtem SQLite (`node:sqlite`) aus.
+  Link: https://zod.dev/api
+
 ### iOS-Build-Runner `macos-26`
 
 - GitHub-hosted Runner `macos-26` (arm64) ist GA (26.02.2026), Default-Xcode 26.6 → erfüllt Xcode ≥ 26.4.
