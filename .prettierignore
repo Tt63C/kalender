@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+ios
+android
+.expo
+package-lock.json
+PROMPT.md

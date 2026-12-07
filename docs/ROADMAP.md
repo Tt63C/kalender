@@ -3,6 +3,7 @@
 Quelle: `PROMPT.md` §10. Abhaken erst, wenn die Definition of Done (§11) erfüllt ist.
 
 ## Phase 0 – Fundament
+
 - [ ] Repo, `CLAUDE.md`, `docs/` (ROADMAP, DECISIONS)
 - [ ] Expo-Projekt (SDK 58, TypeScript strict, iOS + Web, Varianten dev/release)
 - [ ] ESLint, Prettier, Jest
@@ -18,6 +19,7 @@ Quelle: `PROMPT.md` §10. Abhaken erst, wenn die Definition of Done (§11) erfü
 - [ ] **Abnahme:** Dev-Client läuft per Sideload auf dem iPhone, Login per Code klappt, Web-Version erreichbar und in Edge installierbar
 
 ## Phase 1 – Kalender-Kern & Sync
+
 - [ ] Bereiche (anlegen, Farben, Icons, Scope, Film-Modul, Standard-Anlass), Standardbereiche „Arbeit“/„Privat“
 - [ ] Eigene Termine inkl. Wiederholung und Ausnahmen
 - [ ] Ansichten: Tag, 3 Tage, Woche, Monat, Agenda
@@ -30,6 +32,7 @@ Quelle: `PROMPT.md` §10. Abhaken erst, wenn die Definition of Done (§11) erfü
 - [ ] **Abnahme:** Flugmodus → Termin anlegen → Netz an → Termin am PC; iCloud-Termin am iPhone bearbeitbar, am PC schreibgeschützt
 
 ## Phase 2 – Alltag
+
 - [ ] Habits + Streaks (3 Modi) + Heatmap
 - [ ] Abend-Check-in
 - [ ] Listen & Checklisten
@@ -42,6 +45,7 @@ Quelle: `PROMPT.md` §10. Abhaken erst, wenn die Definition of Done (§11) erfü
 - [ ] Release-IPA, iPhone-Testcheckliste
 
 ## Phase 3 – Morgen
+
 - [ ] AlarmKit-Modul + Smart Wake (`computeSmartWake()` ≥ 15 Tests)
 - [ ] Wetter (Open-Meteo, Cache)
 - [ ] Morning Hub
@@ -51,6 +55,7 @@ Quelle: `PROMPT.md` §10. Abhaken erst, wenn die Definition of Done (§11) erfü
 - [ ] Release-IPA, iPhone-Testcheckliste
 
 ## Phase 4 – Extras
+
 - [ ] Kleiderschrank + Freistellung (Vision) + Outfit-Regeln
 - [ ] Dispo-Import (PDFKit/Vision-OCR, Parser ≥ 8 Test-Dispos)
 - [ ] MapKit-Fahrzeit
