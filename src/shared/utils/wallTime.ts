@@ -103,6 +103,12 @@ export function startOfWeek(day: Day): Day {
   return addDays(day, 1 - isoWeekday(day));
 }
 
+/** "HH:MM" of an instant in the display time zone. */
+export function timeOf(instant: Date): string {
+  const wall = toWall(instant);
+  return `${String(wall.getUTCHours()).padStart(2, '0')}:${String(wall.getUTCMinutes()).padStart(2, '0')}`;
+}
+
 /** ISO 8601 week number (weeks start Monday; week 1 holds the year's first Thursday). */
 export function isoWeek(day: Day): number {
   const thursday = addDays(day, 4 - isoWeekday(day));

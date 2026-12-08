@@ -4,7 +4,16 @@
  * day after the last day (exclusive end).
  */
 import type { TRAVEL_MODES } from '@/shared/models/enums';
-import { addDays, atLocalTime, dayOf, diffDays, startOfDay, toWall, type Day } from '@/shared/utils/wallTime';
+import {
+  addDays,
+  atLocalTime,
+  dayOf,
+  diffDays,
+  startOfDay,
+  timeOf,
+  toWall,
+  type Day,
+} from '@/shared/utils/wallTime';
 
 import type { AppEvent, EventInput } from './eventsRepository';
 import { formatRule, parseRule, type RecurrenceSpec } from './recurrence';
@@ -38,14 +47,7 @@ export function parseTime(value: string): { hours: number; minutes: number } | n
   return { hours: Number(match[1]), minutes: Number(match[2]) };
 }
 
-function pad(n: number): string {
-  return String(n).padStart(2, '0');
-}
-
-export function timeOf(instant: Date): string {
-  const wall = toWall(instant);
-  return `${pad(wall.getUTCHours())}:${pad(wall.getUTCMinutes())}`;
-}
+export { timeOf };
 
 function instant(day: Day, time: string): Date | null {
   const t = parseTime(time);

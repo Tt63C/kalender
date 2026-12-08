@@ -415,3 +415,18 @@ private Artifact „Kalender – Schrift & Look Vorschau“; gewählt wurde Vari
   etwas nützt.
 - Bedienelemente: Buttons und Segment-Umschalter als Kapsel (iOS 26), Karten mit Radius 20, Abschnittstitel als
   Mono-Label.
+
+### Uhrzeit-Eingabe: Drehrad + Selbstkorrektur (Wunsch aus Phase 1)
+
+- `parseTimeInput()` (`src/shared/utils/timeInput.ts`, 31 Tests): Trennzeichen `:` `.` `,` `h` oder Leerzeichen,
+  „Uhr“ am Ende wird ignoriert. Nur Ziffern: 1–2 Stellen sind Stunden, 3–4 Stellen Stunden + Minuten.
+  Minuten ≥ 60 laufen in die Stunde über („9:75“ → 10:15). Stunden über 23 werden auf 23 begrenzt, das Ergebnis
+  höchstens auf 23:59. Ziffern hinter dem Trennzeichen sind die Minuten selbst („9.5“ → 09:05).
+- `TimeField` meldet nur gültige Zeiten. Beim Verlassen des Felds wird korrigiert. Ist der Text gar keine Uhrzeit,
+  springt das Feld auf den letzten gültigen Wert zurück. Ein falscher Zustand ist damit unmöglich.
+- Drehrad: `@react-native-community/datetimepicker 9.2.1` (Expo-SDK-58-Version, https://docs.expo.dev/versions/v58.0.0/sdk/date-time-picker/),
+  `mode="time"`, `display="spinner"`, `timeZoneName="Europe/Berlin"`, `themeVariant="dark"`, `onValueChange`.
+  Die Props sind gegen die installierten Typen geprüft, `onChange` ist dort als veraltet markiert. Das Drehrad zeigt
+  die Zeit des gewählten Tages in Berliner Zeit, also auch am Tag der Zeitumstellung richtig.
+  `@expo/ui` (SwiftUI) wäre die Alternative. Sie wurde verworfen, weil das Community-Paket stabil und mit Expo-Version
+  gelistet ist. Im Web gibt es kein Drehrad, nur die korrigierte Texteingabe.

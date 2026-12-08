@@ -26,6 +26,8 @@ import { ChoiceDialog } from '@/shared/ui/ChoiceDialog';
 import { FormScreen } from '@/shared/ui/FormScreen';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl';
 import { TextField } from '@/shared/ui/TextField';
+import { TimeField } from '@/shared/ui/TimeField';
+import { TimeWheel } from '@/shared/ui/TimeWheel';
 import { ToggleRow } from '@/shared/ui/ToggleRow';
 import { isoWeekday, type Day } from '@/shared/utils/wallTime';
 
@@ -94,7 +96,7 @@ function DateTimeRow({
   onDay: (day: Day) => void;
   onTime: (time: string) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<'none' | 'date' | 'time'>('none');
   return (
     <View style={styles.dateBlock}>
       <View style={styles.dateRow}>
@@ -102,34 +104,33 @@ function DateTimeRow({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${label}: ${formatDay(day)}`}
-          onPress={() => setOpen((o) => !o)}
-          style={[styles.field, open && styles.fieldActive]}
+          onPress={() => setOpen((o) => (o === 'date' ? 'none' : 'date'))}
+          style={[styles.field, open === 'date' && styles.fieldActive]}
         >
           <AppText>{formatDay(day)}</AppText>
         </Pressable>
         {showTime && (
-          <TextInput
+          <TimeField
             value={time}
-            onChangeText={onTime}
-            accessibilityLabel={`${label} Uhrzeit`}
-            keyboardType="numbers-and-punctuation"
-            maxLength={5}
-            placeholder="HH:MM"
-            placeholderTextColor={colors.textMuted}
-            selectionColor={colors.accent}
-            style={[styles.field, styles.timeInput]}
+            label={`${label} Uhrzeit`}
+            onChange={onTime}
+            wheelOpen={open === 'time'}
+            onWheelOpenChange={(o) => setOpen(o ? 'time' : 'none')}
           />
         )}
       </View>
-      {open && (
+      {open === 'date' && (
         <MiniMonth
           value={day}
           minDay={minDay}
           onChange={(d) => {
             onDay(d);
-            setOpen(false);
+            setOpen('none');
           }}
         />
+      )}
+      {open === 'time' && showTime && (
+        <TimeWheel day={day} value={time} label={`${label} Uhrzeit`} onChange={onTime} />
       )}
     </View>
   );
@@ -363,9 +364,7 @@ export function EventForm({ initial, areas, target, isNew }: EventFormProps) {
           time={form.startTime}
           showTime={!form.allDay}
           onDay={(d) => setForm((f) => withStart(f, d, f.startTime))}
-          onTime={(t) =>
-            setForm((f) => (/^\d{1,2}:\d{2}$/.test(t) ? withStart(f, f.startDay, t) : { ...f, startTime: t }))
-          }
+          onTime={(t) => setForm((f) => withStart(f, f.startDay, t))}
         />
         <DateTimeRow
           label="Ende"
@@ -702,10 +701,6 @@ const styles = StyleSheet.create({
   },
   fieldActive: {
     borderColor: colors.accent,
-  },
-  timeInput: {
-    width: 84,
-    textAlign: 'center',
   },
   inline: {
     flexDirection: 'row',
