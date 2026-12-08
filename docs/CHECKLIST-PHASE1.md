@@ -5,41 +5,41 @@ die genaue Meldung (iPhone oder PowerShell-Fenster) notieren.
 
 ## Abnahme
 
-- [ ] Flugmodus an → Termin anlegen → Flugmodus aus → Sync zeigt „Synchron“ → Termin erscheint am PC (Edge-App neu laden)
-- [ ] iCloud-Termin am iPhone öffnen, Titel ändern, speichern → in Apple Kalender geändert
-- [ ] Derselbe Termin am PC: sichtbar, aber schreibgeschützt („Bearbeiten am iPhone“)
+- [x] Flugmodus an → Termin anlegen → Flugmodus aus → Sync zeigt „Synchron“ → Termin erscheint am PC (Edge-App neu laden)
+- [x] iCloud-Termin am iPhone öffnen, Titel ändern, speichern → in Apple Kalender geändert
+- [x] Derselbe Termin am PC: sichtbar, aber schreibgeschützt („Bearbeiten am iPhone“)
 
 ## Kalender & Bereiche
 
-- [ ] Ansichten Tag / 3 Tage / Woche / Monat / Agenda, Wischen blättert, „Heute“ springt zurück
-- [ ] Wiederholung „wöchentlich Mo+Mi, 10-mal“ anlegen → ein Vorkommen ändern: „Nur dieser / dieser und folgende / alle“
-- [ ] Modus Arbeit/Privat im Menü filtert Kalender und Heute
-- [ ] Einstellungen → Bereiche: Reihenfolge mit ↑/↓ ändern → Menü zeigt neue Reihenfolge; neue Farbe aus 24 wählen
+- [x] Ansichten Tag / 3 Tage / Woche / Monat / Agenda, Wischen blättert, „Heute“ springt zurück
+- [x] Wiederholung „wöchentlich Mo+Mi, 10-mal“ anlegen → ein Vorkommen ändern: „Nur dieser / dieser und folgende / alle“
+- [x] Modus Arbeit/Privat im Menü filtert Kalender und Heute
+- [x] Einstellungen → Bereiche: Reihenfolge mit ↑/↓ ändern → Menü zeigt neue Reihenfolge; neue Farbe aus 24 wählen
 
 ## iCloud
 
-- [ ] Kalender einem Bereich zuordnen → Farbe der Termine passt
-- [ ] Bereich mit Schreibziel: neuer Termin landet in Apple Kalender
-- [ ] iCloud-Termin löschen → Rückgängig → Termin wieder da (in Apple Kalender prüfen)
-- [ ] iCloud-Serie löschen („alle“) → Papierkorb → Wiederherstellen → Serie wieder in Apple Kalender
+- [x] Kalender einem Bereich zuordnen → Farbe der Termine passt
+- [x] Bereich mit Schreibziel: neuer Termin landet in Apple Kalender
+- [x] iCloud-Termin löschen → Rückgängig → Termin wieder da (in Apple Kalender prüfen)
+- [x] iCloud-Serie löschen („alle“) → Papierkorb → Wiederherstellen → Serie wieder in Apple Kalender
 
 ## Erinnerungen
 
-- [ ] Termin in 6 Minuten mit Erinnerung „5 Minuten vorher“ → Mitteilung kommt (App im Hintergrund)
-- [ ] Mitteilung antippen → Termin öffnet sich
-- [ ] Erinnerung an einem iCloud-Termin → Mitteilung kommt
-- [ ] Einstellungen → Erinnerungen zeigt „erlaubt“ und die Zahl geplanter Mitteilungen
+- [x] Termin in 6 Minuten mit Erinnerung „5 Minuten vorher“ → Mitteilung kommt (App im Hintergrund)
+- [x] Mitteilung antippen → Termin öffnet sich
+- [x] Erinnerung an einem iCloud-Termin → Mitteilung kommt
+- [x] Einstellungen → Erinnerungen zeigt „erlaubt“ und die Zahl geplanter Mitteilungen
 
 ## Inbox, Rückgängig, Papierkorb, Suche
 
-- [ ] Plus → Text → Speichern → Inbox zeigt ihn; nach rechts wischen = Bereich, nach links = löschen + Rückgängig
-- [ ] Inbox-Eintrag antippen → in Termin umwandeln
-- [ ] Termin löschen → Papierkorb → Wiederherstellen (Erinnerungen wieder da) / Endgültig löschen (mit Rückfrage)
-- [ ] Lupe → „cafe“ findet „Café …“, Treffer hervorgehoben, iCloud-Termine in eigener Gruppe; „Zuletzt gesucht“
-- [ ] Am PC: Lupe und Taste `/` im Kalender
+- [x] Plus → Text → Speichern → Inbox zeigt ihn; nach rechts wischen = Bereich, nach links = löschen + Rückgängig
+- [x] Inbox-Eintrag antippen → in Termin umwandeln
+- [x] Termin löschen → Papierkorb → Wiederherstellen (Erinnerungen wieder da) / Endgültig löschen (mit Rückfrage)
+- [x] Lupe → „cafe“ findet „Café …“, Treffer hervorgehoben, iCloud-Termine in eigener Gruppe; „Zuletzt gesucht“
+- [x] Am PC: Lupe und Taste `/` im Kalender
 
 ## Einstellungen & Export
 
-- [ ] Anreise: Standard „Fahrrad“ → neuer Termin zeigt „Standard (Fahrrad)“
-- [ ] Standard-Erinnerungen ändern → neuer Termin hat sie vorausgewählt
-- [ ] Export → Teilen-Menü → „In Dateien sichern“ → Datei öffnet sich (JSON)
+- [x] Anreise: Standard „Fahrrad“ → neuer Termin zeigt „Standard (Fahrrad)“
+- [x] Standard-Erinnerungen ändern → neuer Termin hat sie vorausgewählt
+- [x] Export → Teilen-Menü → „In Dateien sichern“ → Datei öffnet sich (JSON)

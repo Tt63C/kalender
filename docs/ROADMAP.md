@@ -33,8 +33,8 @@ Quelle: `PROMPT.md` §10 und §13.13 (Ergänzung 1). Abhaken erst, wenn die Defi
 - [x] Rückgängig-Leiste (6 s, Stapel der letzten 10) + Papierkorb (30 Tage) + `trash_external` für iCloud-Termine (§13.6)
 - [x] Globale Suche: Termine (eigene + iCloud), FTS5 auf iOS, Supabase am PC (§13.7)
 - [x] `travel_mode` im Datenmodell (`events`, `external_event_meta`) + Standard in Einstellungen (§13.12)
-- [ ] Release-IPA, iPhone-Testcheckliste
-- [ ] **Abnahme:** Flugmodus → Termin anlegen → Netz an → Termin am PC; iCloud-Termin am iPhone bearbeitbar, am PC schreibgeschützt
+- [x] Release-IPA, iPhone-Testcheckliste (23/23 Punkte am iPhone bestanden, 2026-12-08)
+- [x] **Abnahme (2026-12-08):** Flugmodus → Termin anlegen → Netz an → Termin am PC; iCloud-Termin am iPhone bearbeitbar, am PC schreibgeschützt
 
 ## Phase 2 – Alltag
 
