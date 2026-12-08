@@ -14,12 +14,11 @@ describe('default areas', () => {
   });
 
   it('creates "Arbeit" with film module and "Privat" as valid rows', () => {
-    const now = new Date('2026-12-08T10:00:00Z');
-    const [work, priv] = defaultAreas(USER, now);
+    const [work, priv] = defaultAreas(USER);
     expect(work).toMatchObject({ name: 'Arbeit', scope: 'work', film_enabled: true });
     expect(priv).toMatchObject({ name: 'Privat', scope: 'private', film_enabled: false });
     for (const area of [work, priv]) {
-      expect(areaSchema.safeParse({ ...area, server_updated_at: now.toISOString() }).success).toBe(true);
+      expect(areaSchema.safeParse({ ...area, server_updated_at: area?.updated_at }).success).toBe(true);
     }
   });
 });
