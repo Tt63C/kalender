@@ -60,11 +60,11 @@ Beim ersten Push öffnet sich ein Browserfenster zur GitHub-Anmeldung („Git Cr
 cd L:\Kalender-App
 npx supabase@3.5.0 login                              # öffnet den Browser, Zugriff bestätigen
 npx supabase@3.5.0 link --project-ref DEINE-PROJECT-REF
-npx supabase@3.5.0 db push
+npx supabase@3.5.0 db push --remote                   # --remote: ohne zielt CLI 3.x auf lokales Docker
 ```
 
 Die `project-ref` steht in der Projekt-URL im Dashboard (`https://supabase.com/dashboard/project/<ref>`).
-`link` fragt nach dem Datenbank-Passwort aus 3.1. `db push` zeigt die Migration `20261207120000_init.sql` an → mit `Y` bestätigen.
+`link` fragt nach dem Datenbank-Passwort aus 3.1. `db push --remote` zeigt die Migration `20261207120000_init.sql` an → mit `Y` bestätigen.
 
 ### 3.3 Login per Code einrichten
 
