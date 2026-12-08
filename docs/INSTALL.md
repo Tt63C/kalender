@@ -68,7 +68,27 @@ Die `project-ref` steht in der Projekt-URL im Dashboard (`https://supabase.com/d
 
 ### 3.3 Login per Code einrichten
 
-Dashboard → **Authentication**:
+Supabase lässt die Mail-Vorlagen nur mit **eigenem SMTP** bearbeiten („Set up custom SMTP to edit templates“). Ohne eigene
+Vorlage käme ein Link statt eines Codes. Kostenlos per Gmail:
+
+**a) Gmail-App-Passwort:** https://myaccount.google.com/security → „Bestätigung in zwei Schritten“ muss **an** sein →
+https://myaccount.google.com/apppasswords → Name `Supabase Kalender` → „Erstellen“ → 16-stelliges Passwort im
+Passwortmanager speichern (wird nur einmal angezeigt).
+
+**b) SMTP in Supabase:** Dashboard → **Authentication → Emails → SMTP Settings** → „Enable custom SMTP“ an:
+
+| Feld                 | Wert                                            |
+| -------------------- | ----------------------------------------------- |
+| Sender email address | deine Gmail-Adresse                             |
+| Sender name          | `Kalender`                                      |
+| Host                 | `smtp.gmail.com`                                |
+| Port number          | `465` (falls Login-Mails nicht ankommen: `587`) |
+| Username             | deine vollständige Gmail-Adresse                |
+| Password             | App-Passwort, **ohne Leerzeichen**              |
+
+„Save changes“. Das App-Passwort steht **nur** bei Supabase – nie in GitHub oder in der App.
+
+**c) Anmeldung und Vorlagen:** Dashboard → **Authentication**:
 
 1. **Sign In / Providers → Email**: „Enable Email provider“ an, „Confirm email“ an. **Email OTP Length: 6**. Speichern.
 2. **Emails → Templates** (bzw. „Email Templates“): In **beiden** Vorlagen **„Magic link“** und **„Confirm signup“** den
@@ -84,7 +104,7 @@ Dashboard → **Authentication**:
 
 3. **URL Configuration**: nichts ändern (die App nutzt keine Links).
 
-> Der eingebaute Mailversand von Supabase ist im Free-Tier auf wenige Mails pro Stunde begrenzt – für einen Nutzer reicht das.
+> Mit eigenem SMTP begrenzt Supabase auf 30 Mails pro Stunde (Authentication → Rate Limits) – für einen Nutzer reicht das.
 > Pro E-Mail-Adresse kann nur **ein Code pro 60 Sekunden** angefordert werden.
 
 ### 3.4 Schlüssel notieren

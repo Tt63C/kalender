@@ -172,3 +172,15 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
 
 - Welche Transporttypen MKDirections für ETA unterstützt, wird vor der Umsetzung in der Apple-Doku geprüft und hier mit Link
   nachgetragen. Nicht unterstützte Modi nutzen den manuellen Standardwert aus den Einstellungen.
+
+## 2026-12-08 – Mailversand für den Login-Code
+
+### Eigenes SMTP über Gmail (App-Passwort)
+
+- Das Supabase-Dashboard sperrt das Bearbeiten der Mail-Vorlagen ohne eigenes SMTP („Set up custom SMTP to edit templates“).
+  Die Standardvorlage schickt einen Link statt `{{ .Token }}`; die App braucht den 6-stelligen Code.
+- Gewählt: Gmail-SMTP (`smtp.gmail.com:465`) mit App-Passwort – 0 €, keine Domain, kein weiterer Dienst; Absender = Empfänger.
+  Verworfen: Brevo Free (zusätzliches Konto, Gmail-Absender eher Spam), Resend (braucht eigene Domain),
+  Umbau auf Magic Link (Deep Links in App und PWA, schlechtere Bedienung).
+- Das App-Passwort liegt nur in Supabase. Supabase-Grenze mit eigenem SMTP: 30 Mails/Stunde, 1 Code pro 60 s.
+- Links: https://supabase.com/docs/guides/auth/auth-smtp · https://supabase.com/docs/guides/auth/auth-email-passwordless
