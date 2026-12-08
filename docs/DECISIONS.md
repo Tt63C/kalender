@@ -231,3 +231,12 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
   nach dem letzten Tag (exklusiv).
 - Woche beginnt Montag; Monatsansicht in vollen Wochen (4–6).
 - `uuid` 14 ist reines ESM → in `jest.transformIgnorePatterns` aufgenommen (Muster sonst identisch zu jest-expo).
+
+### Last-Write-Wins auch auf dem Server
+
+- §6 sieht für den Push ein einfaches Upsert vor. Dann würde eine alte Offline-Änderung vom iPhone eine neuere Änderung vom
+  PC überschreiben. Trigger `keep_newer_row` (BEFORE UPDATE, auf allen synchronisierten Tabellen) verwirft Updates mit
+  älterem `updated_at`. Der Client bekommt die neuere Zeile beim anschließenden Pull. Neue Tabellen späterer Migrationen
+  rufen `private.add_lww_guard(...)` auf.
+- Damit können auch die Standardbereiche mit festem altem Zeitstempel (2000-01-01) „gesät“ werden: Eine echte Serverversion
+  (z. B. umbenannt) gewinnt immer.

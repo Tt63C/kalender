@@ -374,3 +374,55 @@ describe('phase 1 migration', () => {
     );
   });
 });
+
+describe('last-write-wins guard', () => {
+  it('exists on every table and sorts before the timestamp trigger', async () => {
+    for (const table of EXPECTED_TABLES) {
+      const { rows } = await db.query(
+        `select tgname from pg_trigger where tgrelid = $1::regclass and not tgisinternal order by tgname`,
+        [`public.${table}`],
+      );
+      assert.deepEqual(
+        rows.map((r) => r.tgname),
+        ['keep_newer_row', 'set_server_updated_at'],
+        table,
+      );
+    }
+  });
+
+  it('skips an upsert with an older updated_at and keeps the cursor', async () => {
+    const id = newId();
+    await asUser(USER_A, () =>
+      db.query(
+        `insert into public.areas (id, name, color, icon, scope, updated_at)
+         values ($1, 'Neu', '#7C9CFF', 'briefcase', 'work', '2026-12-08T10:00:00Z')`,
+        [id],
+      ),
+    );
+    const before = await db.query(`select server_updated_at from public.areas where id = $1`, [id]);
+
+    const stale = await asUser(USER_A, () =>
+      db.query(
+        `insert into public.areas (id, name, color, icon, scope, updated_at)
+         values ($1, 'Alt', '#7C9CFF', 'briefcase', 'work', '2026-12-08T09:00:00Z')
+         on conflict (id) do update set name = excluded.name, updated_at = excluded.updated_at`,
+        [id],
+      ),
+    );
+    assert.equal(stale.affectedRows, 0);
+    const after = await db.query(`select name, server_updated_at from public.areas where id = $1`, [id]);
+    assert.equal(after.rows[0].name, 'Neu');
+    assert.deepEqual(after.rows[0].server_updated_at, before.rows[0].server_updated_at);
+
+    await asUser(USER_A, () =>
+      db.query(
+        `insert into public.areas (id, name, color, icon, scope, updated_at)
+         values ($1, 'Neuer', '#7C9CFF', 'briefcase', 'work', '2026-12-08T11:00:00Z')
+         on conflict (id) do update set name = excluded.name, updated_at = excluded.updated_at`,
+        [id],
+      ),
+    );
+    const newest = await db.query(`select name from public.areas where id = $1`, [id]);
+    assert.equal(newest.rows[0].name, 'Neuer');
+  });
+});
