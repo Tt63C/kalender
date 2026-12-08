@@ -218,3 +218,16 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
 - **Drawer:** in expo-router 58 enthalten (`expo-router/drawer`, basiert auf react-native-drawer-layout), kein
   `@react-navigation/drawer`. Link: https://docs.expo.dev/router/advanced/drawer/
 - **Netzstatus:** `NetInfo.addEventListener`. Link: https://docs.expo.dev/versions/v58.0.0/sdk/netinfo/
+
+### Kalenderlogik: Wandzeit statt UTC-Arithmetik
+
+- Tage, Wochen und Wiederholungen rechnen in **Berliner Wandzeit** (`src/shared/utils/wallTime.ts`, `@date-fns/tz` `TZDate`).
+  Gespeichert wird weiter UTC. So bleibt eine Serie „Mo 07:00“ nach der Zeitumstellung bei 07:00, ganztägige Termine
+  bleiben Mitternacht bis Mitternacht. Link: https://github.com/date-fns/tz
+- `events.rrule` = RRULE-Wert ohne `RRULE:`/DTSTART, nur `FREQ` (DAILY/WEEKLY/MONTHLY/YEARLY), `INTERVAL`, `BYDAY`, `COUNT`, `UNTIL`.
+  `UNTIL` = Ende (23:59:59) des letzten lokalen Tages in Wandzeit. `exdates` = Original-Startzeiten (UTC-ISO) entfernter Vorkommen.
+- „Dieser und folgende“: alte Serie endet am Vortag (`UNTIL`), neue Serie ab dem Vorkommen; ein Rest-`COUNT` wird übertragen
+  (RFC 5545: ausgeschlossene Vorkommen zählen mit). Ganztägige Termine: `start_at` = lokale Mitternacht, `end_at` = Mitternacht
+  nach dem letzten Tag (exklusiv).
+- Woche beginnt Montag; Monatsansicht in vollen Wochen (4–6).
+- `uuid` 14 ist reines ESM → in `jest.transformIgnorePatterns` aufgenommen (Muster sonst identisch zu jest-expo).
