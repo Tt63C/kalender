@@ -1,6 +1,6 @@
 // Applies all migrations to an in-process Postgres (PGlite) with Supabase stubs and verifies
 // row level security, the server timestamp trigger, grants, storage policies and ping().
-// Run: npm run test:db
+// Run: npm run test:node
 import { PGlite } from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
@@ -424,5 +424,36 @@ describe('last-write-wins guard', () => {
     );
     const newest = await db.query(`select name from public.areas where id = $1`, [id]);
     assert.equal(newest.rows[0].name, 'Neuer');
+  });
+});
+
+describe('purge_deleted', () => {
+  it('removes only the caller’s rows deleted more than 30 days ago', async () => {
+    const [oldA, recentA, liveA, oldB] = [newId(), newId(), newId(), newId()];
+    const insert = (id, deletedAt) =>
+      db.query(`insert into public.inbox_items (id, text, source, deleted_at) values ($1, 'x', 'app', $2)`, [
+        id,
+        deletedAt,
+      ]);
+    await asUser(USER_A, async () => {
+      await insert(oldA, new Date(Date.now() - 40 * 86400000).toISOString());
+      await insert(recentA, new Date(Date.now() - 5 * 86400000).toISOString());
+      await insert(liveA, null);
+    });
+    await asUser(USER_B, () => insert(oldB, new Date(Date.now() - 40 * 86400000).toISOString()));
+
+    await asUser(USER_A, () => db.query(`select public.purge_deleted()`));
+
+    const { rows } = await db.query(`select id from public.inbox_items where id = any($1::uuid[])`, [
+      [oldA, recentA, liveA, oldB],
+    ]);
+    assert.deepEqual(rows.map((r) => r.id).sort(), [recentA, liveA, oldB].sort());
+  });
+
+  it('is not callable without login', async () => {
+    await assert.rejects(
+      asAnon(() => db.query(`select public.purge_deleted()`)),
+      /permission denied/,
+    );
   });
 });

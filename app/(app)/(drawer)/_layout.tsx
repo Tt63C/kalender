@@ -1,6 +1,7 @@
 import { Drawer } from 'expo-router/drawer';
 
 import { AppMenu } from '@/features/navigation/AppMenu';
+import { MenuFooter } from '@/features/navigation/MenuFooter';
 import { useIsDesktop } from '@/features/navigation/useIsDesktop';
 import { colors } from '@/shared/theme';
 
@@ -13,7 +14,7 @@ export default function DrawerLayout() {
   const desktop = useIsDesktop();
   return (
     <Drawer
-      drawerContent={(props) => <AppMenu {...props} />}
+      drawerContent={(props) => <AppMenu {...props} footer={<MenuFooter />} />}
       screenOptions={{
         headerShown: false,
         drawerType: desktop ? 'permanent' : 'front',

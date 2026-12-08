@@ -28,7 +28,9 @@ export { default as Clapperboard } from 'lucide-react-native/icons/clapperboard'
 export { default as Clock } from 'lucide-react-native/icons/clock';
 export { default as Close } from 'lucide-react-native/icons/x';
 export { default as Cloud } from 'lucide-react-native/icons/cloud';
+export { default as CloudCheck } from 'lucide-react-native/icons/cloud-check';
 export { default as CloudOff } from 'lucide-react-native/icons/cloud-off';
+export { default as CloudUpload } from 'lucide-react-native/icons/cloud-upload';
 export { default as Contact } from 'lucide-react-native/icons/contact';
 export { default as DatabaseZap } from 'lucide-react-native/icons/database-zap';
 export { default as Download } from 'lucide-react-native/icons/download';
@@ -60,6 +62,7 @@ export { default as StickyNote } from 'lucide-react-native/icons/sticky-note';
 export { default as Sun } from 'lucide-react-native/icons/sun';
 export { default as TrainFront } from 'lucide-react-native/icons/train-front';
 export { default as Trash } from 'lucide-react-native/icons/trash-2';
+export { default as TriangleAlert } from 'lucide-react-native/icons/triangle-alert';
 export { default as Undo } from 'lucide-react-native/icons/undo-2';
 export { default as Users } from 'lucide-react-native/icons/users';
 export { default as Video } from 'lucide-react-native/icons/video';

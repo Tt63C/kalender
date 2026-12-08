@@ -259,3 +259,25 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
   Daten, weil der Web-Cache serialisiert wird. Persister-API aus den Typdefinitionen von 5.108.7 geprüft.
   Link: https://tanstack.com/query/v5/docs/framework/react/plugins/persistQueryClient
 - Modus und Kalenderansicht: Zustand-Stores mit `persist` (AsyncStorage, im Web localStorage), pro Gerät.
+
+### Sync-Engine (Phase 1, PROMPT.md §6)
+
+- Kern `src/features/sync/engine.ts` hängt nur an `LocalSyncStore`/`RemoteSyncStore` → in Jest mit In-Memory-Server
+  getestet (Konflikt, Offline-Warteschlange, Löschung, Paging mit Gleichständen, Abbruch, ungültige Zeilen, Purge).
+- **Push:** dirty-Zeilen je Tabelle in Batches à 100 (Keyset über `id`). Scheitert ein Batch, wird zeilenweise
+  wiederholt: Eine vom Server abgelehnte Zeile blockiert die anderen nicht, bleibt dirty und erscheint in den
+  Sync-Details. Scheitern alle → Netzfehler → Abbruch + Backoff. `_dirty` wird nur gelöscht, wenn `updated_at` noch dem
+  gesendeten Stand entspricht (Änderung während des Push bleibt dirty).
+- **Pull:** Keyset `(server_updated_at, id)` à 500 über PostgREST-`or()`; Cursor nach jeder Seite gespeichert → ein
+  abgebrochener Sync macht dort weiter. Jede Zeile: Zeitstempel normalisieren, zod prüfen; ungültige Zeilen werden
+  übersprungen, geloggt und in den Einstellungen angezeigt (sonst bliebe der Sync dauerhaft hängen).
+  LWW-Prüfung (`shouldApply`) läuft in derselben SQLite-Transaktion wie das Schreiben.
+- **Endgültig löschen:** RPC `public.purge_deleted()` (security invoker, nur `authenticated`) löscht eigene Zeilen mit
+  `deleted_at` älter als 30 Tage in allen Tabellen mit `user_id` + `deleted_at`; das iPhone ruft sie höchstens einmal am Tag
+  auf und bereinigt lokal nicht-dirty Zeilen genauso. Zeitpunkt in `sync_state` unter dem Schlüssel `$purge`.
+- **Länger als 30 Tage nicht gepullt:** voller Pull der Tabelle; lokale nicht-dirty Zeilen, die der Server nicht mehr hat
+  (inzwischen endgültig gelöscht), werden entfernt.
+- **Auslöser** (`scheduler.ts`): App-Start/Vordergrund (`AppState`), alle 5 min im Vordergrund, 2 s Debounce nach lokaler
+  Änderung (`onDataChange` mit Herkunft `local`), Netz zurück (`NetInfo`; `isInternetReachable === null` zählt als online).
+  Backoff 5 s · 2ⁿ, max. 5 min; nach einem Fehler wartet der nächste Lauf den Backoff ab, auch wenn neue Änderungen kommen.
+- Web: keine Engine (`useSyncEngine.ts` ist leer); die PWA schreibt direkt in Supabase.

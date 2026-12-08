@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform } from 'react-native';
 
 import { useAuth } from '@/features/auth/AuthProvider';
+import { SyncCard } from '@/features/sync/SyncStatus';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Card, InfoRow } from '@/shared/ui/Card';
@@ -37,6 +38,7 @@ export default function SettingsScreen() {
         <Button label="Abmelden" variant="danger" loading={busy} onPress={() => void onSignOut()} />
         {error !== null && <AppText variant="small">{error}</AppText>}
       </Card>
+      <SyncCard />
       <Card title="App">
         <InfoRow label="Version" value={Constants.expoConfig?.version ?? '–'} />
         <InfoRow label="Variante" value={variantLabel()} />

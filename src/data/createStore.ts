@@ -8,6 +8,7 @@ import { supabase } from '@/shared/supabase/client';
 import type { TableName } from '@/shared/models/tables';
 
 import { likePattern, type DataStore, type Query } from './DataStore';
+import { SupabaseError } from './supabaseError';
 import { normalizeRow } from './timestamps';
 import type { Row } from './types';
 
@@ -22,17 +23,6 @@ function client(): SupabaseClient {
 /** Quotes a value for PostgREST or()/and() filter strings. */
 function quoted(value: string): string {
   return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
-}
-
-export class SupabaseError extends Error {
-  constructor(
-    readonly operation: string,
-    readonly detail: unknown,
-  ) {
-    super(
-      `Supabase ${operation} failed: ${detail instanceof Error ? detail.message : JSON.stringify(detail)}`,
-    );
-  }
 }
 
 export function createStore(userId: string): DataStore {
