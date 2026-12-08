@@ -17,7 +17,7 @@ import { createInIcloud } from '@/features/ical/icloudTarget';
 import { REMINDER_PRESETS, reminderLabel } from '@/features/reminders/repository';
 import { useUndoStore } from '@/features/undo/undoStore';
 import { TRAVEL_MODES } from '@/shared/models/enums';
-import { colors, fontSize, radius, space, touchTarget } from '@/shared/theme';
+import { colors, fonts, fontSize, radius, space, touchTarget } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
@@ -697,6 +697,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.line,
     color: colors.text,
+    fontFamily: fonts.regular,
     fontSize: fontSize.body,
   },
   fieldActive: {

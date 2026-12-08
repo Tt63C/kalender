@@ -8,7 +8,7 @@ import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useRepos } from '@/data/context';
-import { colors, fontSize, radius, space, touchTarget } from '@/shared/theme';
+import { colors, fonts, fontSize, radius, space, touchTarget } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 
@@ -87,6 +87,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.line,
     color: colors.text,
+    fontFamily: fonts.regular,
     fontSize: fontSize.body,
   },
   error: {

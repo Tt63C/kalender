@@ -9,7 +9,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View }
 import { useRepos } from '@/data/context';
 import { useData } from '@/data/useData';
 import { formatTime } from '@/features/calendar/items';
-import { colors, fontSize, radius, space, touchTarget } from '@/shared/theme';
+import { colors, fonts, fontSize, radius, space, touchTarget } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { EmptyState } from '@/shared/ui/EmptyState';
@@ -210,6 +210,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: touchTarget,
     color: colors.text,
+    fontFamily: fonts.regular,
     fontSize: fontSize.body,
   },
   content: {
@@ -263,6 +264,6 @@ const styles = StyleSheet.create({
   },
   match: {
     color: colors.accent,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
 });

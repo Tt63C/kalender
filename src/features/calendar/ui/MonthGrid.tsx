@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, space } from '@/shared/theme';
+import { colors, fonts, radius, space } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { today, type Day } from '@/shared/utils/wallTime';
 import { useNow } from '@/shared/utils/useNow';
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   },
   todayText: {
     color: colors.onAccent,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   outside: {
     color: colors.textMuted,

@@ -40,6 +40,7 @@ type TimeGridProps = { days: Day[]; items: CalendarItem[]; areaId?: string };
 export function TimeGrid({ days, items, areaId }: TimeGridProps) {
   const now = useNow();
   const todayDay = today(now);
+  const nowMinutes = Math.floor(wallMinutesInDay(now, todayDay));
   const scrollRef = useRef<ScrollViewInstance>(null);
   const byDay = useMemo(() => itemsByDay(items, days), [items, days]);
 
@@ -110,12 +111,22 @@ export function TimeGrid({ days, items, areaId }: TimeGridProps) {
             {Array.from({ length: 24 }, (_, h) => (
               <View key={h} style={[styles.hourLabel, { top: h * HOUR_HEIGHT - 8 }]}>
                 {h > 0 && (
-                  <AppText variant="caption" muted>
+                  <AppText variant="label" muted>
                     {pad(h)}:00
                   </AppText>
                 )}
               </View>
             ))}
+            {days.includes(todayDay) && (
+              <View
+                pointerEvents="none"
+                style={[styles.hourLabel, styles.nowLabel, { top: (nowMinutes / 60) * HOUR_HEIGHT - 8 }]}
+              >
+                <AppText variant="label" style={styles.nowText}>
+                  {pad(Math.floor(nowMinutes / 60))}:{pad(nowMinutes % 60)}
+                </AppText>
+              </View>
+            )}
           </View>
           {days.map((day) => {
             const timed = (byDay.get(day) ?? []).filter((i) => !isAllDayRow(i));
@@ -241,7 +252,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 2,
-    backgroundColor: colors.danger,
+    backgroundColor: colors.accent,
+  },
+  nowLabel: {
+    backgroundColor: colors.background,
+  },
+  nowText: {
+    color: colors.accent,
   },
   nowDot: {
     position: 'absolute',
@@ -250,6 +267,6 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: colors.danger,
+    backgroundColor: colors.accent,
   },
 });

@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { supabaseConfig } from '@/shared/env';
 import { supabase } from '@/shared/supabase/client';
 import { colors } from '@/shared/theme';
+import { useAppFonts } from '@/shared/useAppFonts';
 import { SetupRequired } from '@/shared/ui/SetupRequired';
 
 const navigationTheme: Theme = {
@@ -27,8 +28,9 @@ const navigationTheme: Theme = {
 
 function RootNavigator() {
   const { status } = useAuth();
+  const fontsReady = useAppFonts();
 
-  if (status === 'loading') {
+  if (status === 'loading' || !fontsReady) {
     return (
       <View style={styles.center}>
         <ActivityIndicator color={colors.accent} />

@@ -14,7 +14,7 @@ export function Card({ title, children }: CardProps) {
   return (
     <View style={styles.card}>
       {title !== undefined && (
-        <AppText variant="caption" muted style={styles.title}>
+        <AppText variant="label" muted style={styles.title}>
           {title.toUpperCase()}
         </AppText>
       )}
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   card: {
     gap: space.md,
     padding: space.lg,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     backgroundColor: colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.line,

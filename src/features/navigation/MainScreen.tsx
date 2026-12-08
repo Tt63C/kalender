@@ -1,24 +1,26 @@
 /**
- * Frame of every main screen (PROMPT.md §13.1): title, search (magnifier, top right), menu button
- * bottom left (one-handed; hidden when the desktop sidebar is permanent) and the plus button bottom
- * right that opens the universal capture sheet.
+ * Frame of every main screen (PROMPT.md §13.1, restyled in Phase 2): large title and a floating
+ * glass bar at the bottom with menu (hidden when the desktop sidebar is permanent), search and
+ * the plus button that opens the universal capture sheet. See docs/DECISIONS.md.
  */
 import { router, useNavigation } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, space, touchTarget } from '@/shared/theme';
+import { colors, space } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
-import { IconButton } from '@/shared/ui/IconButton';
+import { GLASS_BAR_HEIGHT, GlassBar, type GlassBarItem } from '@/shared/ui/GlassBar';
 import { Menu, Plus, Search } from '@/shared/ui/icons';
 
 import { useIsDesktop } from './useIsDesktop';
 
 type MainScreenProps = {
   title: string;
+  /** Small timecode-style line above the title (DM Mono, accent), e.g. the date. */
+  eyebrow?: string;
   subtitle?: string;
-  /** Extra controls left of the search button. */
+  /** Extra controls right of the title. */
   headerActions?: ReactNode;
   /** Content below the header that must not scroll with the page (e.g. a view switcher). */
   toolbar?: ReactNode;
@@ -27,11 +29,14 @@ type MainScreenProps = {
   children: ReactNode;
 };
 
-/** Space the floating buttons need at the bottom of scrollable content. */
-export const FLOATING_BAR_HEIGHT = touchTarget + space.lg * 2;
+const BAR_OFFSET = space.lg;
+
+/** Space the floating glass bar needs at the bottom of scrollable content. */
+export const FLOATING_BAR_HEIGHT = GLASS_BAR_HEIGHT + BAR_OFFSET * 2;
 
 export function MainScreen({
   title,
+  eyebrow,
   subtitle,
   headerActions,
   toolbar,
@@ -42,10 +47,36 @@ export function MainScreen({
   const insets = useSafeAreaInsets();
   const desktop = useIsDesktop();
 
+  const barItems: GlassBarItem[] = [
+    ...(desktop
+      ? []
+      : [
+          {
+            key: 'menu',
+            icon: Menu,
+            accessibilityLabel: 'Menü öffnen',
+            onPress: () => navigation.dispatch({ type: 'OPEN_DRAWER' }),
+          },
+        ]),
+    { key: 'search', icon: Search, accessibilityLabel: 'Suchen', onPress: () => router.push('/search') },
+    {
+      key: 'plus',
+      icon: Plus,
+      accessibilityLabel: 'Neu erfassen',
+      onPress: () => router.push('/capture'),
+      primary: true,
+    },
+  ];
+
   const header = (
     <View style={styles.header}>
       <View style={styles.titleBlock}>
-        <AppText variant="headline" accessibilityRole="header" numberOfLines={1}>
+        {eyebrow !== undefined && (
+          <AppText variant="label" style={styles.eyebrow} numberOfLines={1}>
+            {eyebrow}
+          </AppText>
+        )}
+        <AppText variant="display" accessibilityRole="header" numberOfLines={1}>
           {title}
         </AppText>
         {subtitle !== undefined && (
@@ -54,10 +85,7 @@ export function MainScreen({
           </AppText>
         )}
       </View>
-      <View style={styles.actions}>
-        {headerActions}
-        <IconButton icon={Search} accessibilityLabel="Suchen" onPress={() => router.push('/search')} />
-      </View>
+      {headerActions !== undefined && <View style={styles.actions}>{headerActions}</View>}
     </View>
   );
 
@@ -78,24 +106,8 @@ export function MainScreen({
         <View style={styles.fill}>{children}</View>
       )}
 
-      <View pointerEvents="box-none" style={[styles.floating, { bottom: insets.bottom + space.lg }]}>
-        {desktop ? (
-          <View />
-        ) : (
-          <IconButton
-            icon={Menu}
-            variant="filled"
-            accessibilityLabel="Menü öffnen"
-            onPress={() => navigation.dispatch({ type: 'OPEN_DRAWER' })}
-          />
-        )}
-        <IconButton
-          icon={Plus}
-          variant="accent"
-          size={26}
-          accessibilityLabel="Neu erfassen"
-          onPress={() => router.push('/capture')}
-        />
+      <View pointerEvents="box-none" style={[styles.floating, { bottom: insets.bottom + BAR_OFFSET }]}>
+        <GlassBar items={barItems} />
       </View>
     </SafeAreaView>
   );
@@ -121,6 +133,10 @@ const styles = StyleSheet.create({
   },
   titleBlock: {
     flex: 1,
+    gap: space.xs,
+  },
+  eyebrow: {
+    color: colors.accent,
   },
   actions: {
     flexDirection: 'row',
@@ -139,10 +155,8 @@ const styles = StyleSheet.create({
   },
   floating: {
     position: 'absolute',
-    left: space.lg,
-    right: space.lg,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    left: 0,
+    right: 0,
     alignItems: 'center',
   },
 });

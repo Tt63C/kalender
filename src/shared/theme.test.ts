@@ -1,4 +1,4 @@
-import { areaColors, colors } from './theme';
+import { areaColors, colors, fonts } from './theme';
 import { contrastRatio, isHexColor } from './utils/contrast';
 
 /** sRGB hex → CIE Lab (D65). */
@@ -55,7 +55,17 @@ describe('theme', () => {
     }
   });
 
-  it('keeps text on accent buttons readable', () => {
+  it('keeps text and icons on accent and plus buttons readable', () => {
     expect(contrastRatio(colors.onAccent, colors.accent)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.onAccent, colors.plus)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('sets the plus button apart from the accent', () => {
+    expect(deltaE(colors.plus, colors.accent)).toBeGreaterThanOrEqual(40);
+  });
+
+  it('lists every font face with a unique family name', () => {
+    const names = Object.values(fonts);
+    expect(new Set(names).size).toBe(names.length);
   });
 });

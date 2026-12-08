@@ -12,7 +12,7 @@ import { useRepos } from '@/data/context';
 import { useData } from '@/data/useData';
 import { MODE_LABELS, MODES } from '@/features/areas/mode';
 import { useModeStore } from '@/features/areas/modeStore';
-import { colors, radius, space, touchTarget } from '@/shared/theme';
+import { colors, fonts, radius, space, touchTarget } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import {
   CalendarDays,
@@ -204,6 +204,6 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: colors.onAccent,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
 });

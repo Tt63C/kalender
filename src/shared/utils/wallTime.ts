@@ -103,6 +103,20 @@ export function startOfWeek(day: Day): Day {
   return addDays(day, 1 - isoWeekday(day));
 }
 
+/** ISO 8601 week number (weeks start Monday; week 1 holds the year's first Thursday). */
+export function isoWeek(day: Day): number {
+  const thursday = addDays(day, 4 - isoWeekday(day));
+  return Math.floor(diffDays(`${thursday.slice(0, 4)}-01-01`, thursday) / 7) + 1;
+}
+
+const WEEKDAY_SHORT = ['MO', 'DI', 'MI', 'DO', 'FR', 'SA', 'SO'] as const;
+
+/** Timecode-style date label, e.g. "DI · 08.12.2026 · KW 50". */
+export function timecodeDate(day: Day): string {
+  const [y, m, d] = day.split('-');
+  return `${WEEKDAY_SHORT[isoWeekday(day) - 1]} · ${d}.${m}.${y} · KW ${isoWeek(day)}`;
+}
+
 export function startOfMonth(day: Day): Day {
   return `${day.slice(0, 7)}-01`;
 }

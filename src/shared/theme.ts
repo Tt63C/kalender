@@ -1,5 +1,6 @@
 /**
- * Design tokens – "Minimal Dark" (PROMPT.md §8).
+ * Design tokens – "Minimal Dark", restyled in Phase 2 (docs/DECISIONS.md "Design-System Phase 2"):
+ * always dark, Bricolage Grotesque + DM Mono, ice-blue accent, orange only on the plus button.
  * All UI code reads colors, spacing and type from here; no inline hex values elsewhere.
  */
 
@@ -10,9 +11,16 @@ export const colors = {
   line: '#2A2A2E',
   text: '#F2F2F3',
   textMuted: '#9A9AA0',
-  accent: '#7C9CFF',
+  accent: '#9AD7FF',
+  /** Only the plus button of the glass bar uses this. */
+  plus: '#FF6B3D',
   danger: '#FF7A7A',
   onAccent: '#0B0B0C',
+  /** Glass bar fill when no system blur is available (Reduce Transparency, old iOS). */
+  glassFallback: '#1E1E21',
+  glassBorder: 'rgba(255,255,255,0.12)',
+  /** Tint over the blur, so the bar stays readable above bright event colors. */
+  glassTint: 'rgba(38,38,42,0.55)',
 } as const;
 
 export type ColorToken = keyof typeof colors;
@@ -65,6 +73,7 @@ export const radius = {
   sm: 8,
   md: 12,
   lg: 16,
+  xl: 20,
   pill: 999,
 } as const;
 
@@ -72,18 +81,28 @@ export const radius = {
 export const touchTarget = 44;
 
 export const fontSize = {
+  label: 11,
   caption: 12,
+  mono: 13,
   small: 14,
   body: 16,
   title: 20,
   headline: 28,
+  display: 36,
 } as const;
 
-export const fontWeight = {
-  regular: '400',
-  medium: '500',
-  semibold: '600',
-  bold: '700',
+/**
+ * Font families, one per face (loaded with expo-font in app/_layout.tsx). Custom fonts select
+ * the weight by family name, so code never sets `fontWeight` together with these.
+ */
+export const fonts = {
+  regular: 'BricolageGrotesque_400Regular',
+  medium: 'BricolageGrotesque_500Medium',
+  semibold: 'BricolageGrotesque_600SemiBold',
+  bold: 'BricolageGrotesque_700Bold',
+  extrabold: 'BricolageGrotesque_800ExtraBold',
+  mono: 'DMMono_400Regular',
+  monoMedium: 'DMMono_500Medium',
 } as const;
 
 /** Breakpoint for the desktop layout of the PWA (PROMPT.md §7.17). */

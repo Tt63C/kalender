@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius, space, touchTarget } from '@/shared/theme';
+import { colors, fonts, radius, space, touchTarget } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
@@ -42,8 +42,8 @@ export function SegmentedControl<T extends string>({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    padding: 2,
-    borderRadius: radius.md,
+    padding: 3,
+    borderRadius: radius.pill,
     backgroundColor: colors.surface2,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.line,
@@ -54,16 +54,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.sm,
-    borderRadius: radius.sm,
+    borderRadius: radius.pill,
   },
   selected: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.line,
   },
   label: {
     color: colors.textMuted,
   },
   selectedLabel: {
-    color: colors.onAccent,
-    fontWeight: '600',
+    color: colors.text,
+    fontFamily: fonts.semibold,
   },
 });

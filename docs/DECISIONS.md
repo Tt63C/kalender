@@ -381,3 +381,37 @@ remove_diacritics 2` („cafe“ findet „Café“), Präfix-Index 2/3 für Suc
   (`expo-file-system ~58.0.16` `File`/`Paths.cache`, `expo-sharing ~58.0.24` `shareAsync` mit `UTI public.json`;
   Typen der installierten Pakete geprüft, https://docs.expo.dev/versions/v58.0.0/sdk/filesystem/,
   https://docs.expo.dev/versions/v58.0.0/sdk/sharing/). PC: Download per Blob-URL.
+
+## 2026-12-08 – Phase 2
+
+### Design-System Phase 2 (Design-Gespräch, weicht bewusst von PROMPT.md §8 und §13.1 ab)
+
+Entschieden im Design-Gespräch zu Beginn von Phase 2. Die Vorschau mit vier Schrift-Varianten ist das
+private Artifact „Kalender – Schrift & Look Vorschau“; gewählt wurde Variante D.
+
+- **Look:** iOS-nativ, aber eigenständig, **immer dunkel** (kein Hellmodus), ausgewogene Dichte. Vorbilder:
+  Apple Kalender/Wecker, Things 3, Google Kalender.
+- **Schrift statt Systemschrift (§8):** Bricolage Grotesque (400/500/600/700/800) für Überschriften und Text,
+  DM Mono (400/500) für Uhrzeiten, Datum und Labels im Timecode-Stil. Quelle: `@expo-google-fonts/bricolage-grotesque 0.4.1`
+  und `@expo-google-fonts/dm-mono 0.4.2` (MIT + OFL-1.1, statische TTFs). Import über die Unterpfade je Schnitt,
+  damit nur die benutzten Dateien im Bundle landen. Geladen mit `useFonts` aus `expo-font ~58.0.12`
+  (https://docs.expo.dev/versions/v58.0.0/sdk/font/), die Dateien liegen im App-Bundle, also auch offline.
+  Eigene Schriften wählen den Schnitt über den Familiennamen (`theme.fonts`). Deshalb setzt der Code nie `fontWeight`.
+- **Farben (§8 Akzent `#7C9CFF`):** Akzent **Eisblau `#9AD7FF`**. **Orange `#FF6B3D` nur auf dem Plus-Knopf**.
+  Ein Test prüft Kontrast ≥ 4.5:1 für Icons auf beiden Farben und einen klaren Abstand zwischen ihnen (ΔE ≥ 40).
+- **Navigation (§13.1):** Statt Menü-Knopf unten links, Plus unten rechts und Lupe oben rechts gibt es eine
+  **schwebende Glas-Leiste unten mittig** mit Menü · Suche · Plus. Ab 1024 px entfällt der Menü-Knopf, weil die
+  Seitenleiste dauerhaft sichtbar ist. Die Leiste bleibt einhändig erreichbar. Wischen vom Rand öffnet weiter das Menü.
+  - iOS 26 mit Liquid Glass: `GlassView` aus `expo-glass-effect ~58.0.6`, wenn
+    `isLiquidGlassAvailable()` und `isGlassEffectAPIAvailable()` beide true liefern
+    (https://docs.expo.dev/versions/v58.0.0/sdk/glass-effect/).
+  - Sonst und im Web: `BlurView` aus `expo-blur ~58.0.6` (https://docs.expo.dev/versions/v58.0.0/sdk/blur-view/).
+  - Ist „Transparenz reduzieren“ an (`AccessibilityInfo.isReduceTransparencyEnabled` + Event
+    `reduceTransparencyChanged`): eine undurchsichtige Fläche. `isLiquidGlassAvailable()` beachtet diese
+    Einstellung laut Doku nicht selbst.
+- **Film-Details:** Datum über dem Titel als Timecode-Zeile („DI · 08.12.2026 · KW 50“, ISO-Woche), Stundenraster
+  und „Jetzt“-Marke in DM Mono, die „Jetzt“-Linie in Akzentfarbe. Die Vorschau zeigte die Uhrzeit mit Sekunden.
+  In der App bleibt es bei Minuten, denn sekündliches Neuzeichnen des ganzen Rasters kostet Akku, ohne dass es
+  etwas nützt.
+- Bedienelemente: Buttons und Segment-Umschalter als Kapsel (iOS 26), Karten mit Radius 20, Abschnittstitel als
+  Mono-Label.

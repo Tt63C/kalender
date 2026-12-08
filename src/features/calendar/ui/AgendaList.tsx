@@ -2,7 +2,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, space } from '@/shared/theme';
+import { colors, fonts, space } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { today, type Day } from '@/shared/utils/wallTime';
 import { useNow } from '@/shared/utils/useNow';
@@ -67,11 +67,11 @@ const styles = StyleSheet.create({
   },
   dayLabel: {
     color: colors.textMuted,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   today: {
     color: colors.accent,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   chip: {
     paddingVertical: space.sm,

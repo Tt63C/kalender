@@ -1,6 +1,6 @@
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, fontSize, radius, space, touchTarget } from '@/shared/theme';
+import { colors, fonts, fontSize, radius, space, touchTarget } from '@/shared/theme';
 
 import { AppText } from './AppText';
 
@@ -43,6 +43,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.line,
     color: colors.text,
+    fontFamily: fonts.regular,
     fontSize: fontSize.body,
   },
   inputError: {

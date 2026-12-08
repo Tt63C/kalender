@@ -13,9 +13,9 @@ import { Card } from '@/shared/ui/Card';
 import { AppText } from '@/shared/ui/AppText';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { CalendarCheck } from '@/shared/ui/icons';
-import { formatLongDate, greetingFor } from '@/shared/utils/date';
+import { greetingFor } from '@/shared/utils/date';
 import { useNow } from '@/shared/utils/useNow';
-import { addDays, today } from '@/shared/utils/wallTime';
+import { addDays, timecodeDate, today } from '@/shared/utils/wallTime';
 
 /** "Heute": today and tomorrow at a glance. The morning hub follows in Phase 3. */
 export default function TodayScreen() {
@@ -32,7 +32,7 @@ export default function TodayScreen() {
   );
 
   return (
-    <MainScreen title={greetingFor(now)} subtitle={formatLongDate(now)}>
+    <MainScreen title={greetingFor(now)} eyebrow={timecodeDate(todayDay)}>
       <AgendaList
         days={days}
         items={items}

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius, space } from '@/shared/theme';
+import { colors, fonts, radius, space } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Cloud, Repeat } from '@/shared/ui/icons';
 
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   cancelled: {
     opacity: 0.5,

@@ -1,4 +1,6 @@
 import {
+  isoWeek,
+  timecodeDate,
   addDays,
   addMonths,
   atLocalTime,
@@ -60,5 +62,23 @@ describe('wall time (Europe/Berlin)', () => {
     expect(seven.toISOString()).toBe('2026-07-01T05:00:00.000Z');
     expect(wallMinutesInDay(seven, '2026-07-01')).toBe(420);
     expect(wallMinutesInDay(seven, '2026-06-30')).toBe(1860);
+  });
+});
+
+describe('isoWeek / timecodeDate', () => {
+  it.each([
+    ['2026-12-08', 50],
+    ['2026-01-01', 1],
+    ['2027-01-01', 53],
+    ['2027-01-04', 1],
+    ['2024-12-30', 1],
+    ['2021-01-03', 53],
+  ])('%s is in ISO week %i', (day, week) => {
+    expect(isoWeek(day)).toBe(week);
+  });
+
+  it('formats the timecode label', () => {
+    expect(timecodeDate('2026-12-08')).toBe('DI · 08.12.2026 · KW 50');
+    expect(timecodeDate('2026-12-13')).toBe('SO · 13.12.2026 · KW 50');
   });
 });

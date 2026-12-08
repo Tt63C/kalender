@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radius } from '@/shared/theme';
+import { colors, fonts, radius } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { IconButton } from '@/shared/ui/IconButton';
 import { ChevronLeft, ChevronRight } from '@/shared/ui/icons';
@@ -117,11 +117,11 @@ const styles = StyleSheet.create({
   },
   selectedText: {
     color: colors.onAccent,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   today: {
     color: colors.accent,
-    fontWeight: '600',
+    fontFamily: fonts.semibold,
   },
   outside: {
     opacity: 0.4,
