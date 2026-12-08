@@ -22,9 +22,11 @@ const variant = resolveVariant(process.env.APP_VARIANT);
 const isDev = variant === 'dev';
 
 /** German permission texts for Info.plist (PROMPT.md §9). */
+const CALENDAR_PERMISSION =
+  'Kalender zeigt deine iCloud-Termine an und legt Termine in den Kalendern an, die du ausgewählt hast.';
+
 const infoPlist = {
-  NSCalendarsFullAccessUsageDescription:
-    'Kalender zeigt deine iCloud-Termine an und legt Termine in den Kalendern an, die du ausgewählt hast.',
+  NSCalendarsFullAccessUsageDescription: CALENDAR_PERMISSION,
   NSContactsUsageDescription:
     'Kalender importiert auf deinen Wunsch einzelne Kontakte als Personen, um sie mit Terminen zu verknüpfen.',
   NSLocationWhenInUseUsageDescription:
@@ -71,6 +73,24 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // removes entitlements that other plugins add (see plugins/withFreeAccountEntitlements.js).
     './plugins/withFreeAccountEntitlements',
     'expo-router',
+    [
+      'expo-calendar',
+      {
+        // Same German text as infoPlist; the plugin would otherwise write its English default.
+        calendarPermission: CALENDAR_PERMISSION,
+        // Reminders are not used, but the plugin always writes this key.
+        remindersPermission: 'Kalender greift nicht auf deine Erinnerungen zu.',
+      },
+    ],
+    [
+      'expo-notifications',
+      {
+        // Local notifications only: no APNs entitlement (free Apple ID, PROMPT.md §2).
+        enableRemoteNotifications: false,
+      },
+    ],
+    // expo-sharing's config plugin is deliberately NOT used: it only configures *receiving*
+    // shares via a Share Extension + App Group, both unavailable to a free Apple ID.
     [
       'expo-splash-screen',
       {

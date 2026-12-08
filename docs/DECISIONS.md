@@ -196,3 +196,25 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
   Wiederherstellen oder endgültiges Löschen setzt `deleted_at`. Bereinigung nach 30 Tagen wie bei allen Tabellen.
 - Lokal-only-Tabelle `sync_state` (Cursor je Tabelle als Keyset `cursor_server_updated_at` + `cursor_id`, beide als Text).
 - Der Paritätstest liest jetzt auch `alter table … add column` aus späteren Migrationen.
+
+### Pakete Phase 1 (geprüft 08.12.2026)
+
+- Per `npx expo install`: `expo-calendar ~58.0.8`, `expo-notifications ~58.1.11`, `@react-native-community/netinfo 12.0.1`,
+  `expo-file-system ~58.0.16`, `expo-sharing ~58.0.24`, `expo-haptics ~58.0.8`.
+- npm: `rrule 2.8.1` (Vorgabe §3; letzte Version 2023, wird nur für RFC-5545-Expansion genutzt, Zeitzonen machen wir selbst),
+  `date-fns 4.4.0`, `@date-fns/tz 1.5.0`, `zustand 5.1.0`, `@tanstack/react-query 5.108.7` +
+  `@tanstack/react-query-persist-client` + `@tanstack/query-async-storage-persister` (5.108.7) mit `idb-keyval 6.3.0`
+  als IndexedDB-Speicher (Web), `uuid 14.0.3` (UUID v5 für die Standardbereiche).
+- **expo-calendar** liefert in SDK 58 (neue objektorientierte API) **keine** `calendarItemExternalIdentifier`, keinen
+  Änderungs-Listener und kein dokumentiertes Ändern/Löschen einzelner Vorkommen → eigenes Swift-Modul `/modules/calendar-ext`
+  (§7.2). expo-calendar bleibt für Berechtigung und Kalenderliste. Plugin-Texte deutsch (`calendarPermission`,
+  `remindersPermission` – das Plugin schreibt den Erinnerungen-Text immer).
+  Link: https://docs.expo.dev/versions/v58.0.0/sdk/calendar/
+- **expo-notifications** mit `enableRemoteNotifications: false` → kein APNs-Entitlement. Entitlement-Plugin bleibt zweite Sicherung.
+  Link: https://docs.expo.dev/versions/v58.0.0/sdk/notifications/
+- **expo-sharing ohne Config-Plugin:** Das Plugin richtet nur das *Empfangen* (Share Extension + App Group) ein – beides
+  mit kostenloser Apple-ID verboten. `shareAsync(fileUri)` zum Senden braucht es nicht.
+  Link: https://docs.expo.dev/versions/v58.0.0/sdk/sharing/
+- **Drawer:** in expo-router 58 enthalten (`expo-router/drawer`, basiert auf react-native-drawer-layout), kein
+  `@react-navigation/drawer`. Link: https://docs.expo.dev/router/advanced/drawer/
+- **Netzstatus:** `NetInfo.addEventListener`. Link: https://docs.expo.dev/versions/v58.0.0/sdk/netinfo/
