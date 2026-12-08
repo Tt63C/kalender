@@ -32,6 +32,18 @@ module.exports = defineConfig([
           ],
         },
       ],
+      // Hermes (iPhone) lacks these Intl APIs; they work in the browser, so the PWA would not show it.
+      'no-restricted-properties': [
+        'error',
+        ...['RelativeTimeFormat', 'ListFormat', 'DisplayNames', 'Segmenter', 'DurationFormat'].map(
+          (property) => ({
+            object: 'Intl',
+            property,
+            message:
+              'Not available in Hermes on iOS – format by hand (see src/shared/utils/relativeTime.ts).',
+          }),
+        ),
+      ],
     },
   },
 ]);

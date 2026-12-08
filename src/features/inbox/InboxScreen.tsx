@@ -19,19 +19,10 @@ import { Button } from '@/shared/ui/Button';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { IconButton } from '@/shared/ui/IconButton';
 import { FolderOpen, Inbox, Trash } from '@/shared/ui/icons';
+import { agoLabel } from '@/shared/utils/relativeTime';
 import { useNow } from '@/shared/utils/useNow';
 
 import type { InboxItem } from './repository';
-
-const relative = new Intl.RelativeTimeFormat('de-DE', { numeric: 'auto' });
-
-function ageLabel(createdAt: string, now: number): string {
-  const minutes = Math.round((Date.parse(createdAt) - now) / 60000);
-  if (Math.abs(minutes) < 60) return relative.format(minutes, 'minute');
-  const hours = Math.round(minutes / 60);
-  if (Math.abs(hours) < 24) return relative.format(hours, 'hour');
-  return relative.format(Math.round(hours / 24), 'day');
-}
 
 function AreaChips({
   areas,
@@ -112,7 +103,7 @@ function InboxRow({
             </>
           )}
           <AppText variant="caption" muted>
-            {ageLabel(item.created_at, now)}
+            {agoLabel(item.created_at, now)}
           </AppText>
         </View>
       </View>
