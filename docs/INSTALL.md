@@ -154,7 +154,7 @@ Remove-Item Env:CLOUDFLARE_API_TOKEN, Env:CLOUDFLARE_ACCOUNT_ID
 ```
 
 Ist der Name `kalender` schon vergeben, einen anderen wählen (z. B. `kalender-tt63c`) und ihn in Schritt 5 als
-**Variable** `CLOUDFLARE_PAGES_PROJECT` hinterlegen. Die Adresse der Web-App ist `https://<projektname>.pages.dev`.
+**Variable** `CLOUDFLARE_PAGES_PROJECT` hinterlegen. Die Adresse der Web-App steht in der Ausgabe („available at …“). Ist die Subdomain schon vergeben, hängt Cloudflare ein Kürzel an – bei uns `https://kalender-eov.pages.dev` (**nicht** `kalender.pages.dev`, das ist eine fremde Seite). Vor dem ersten Deploy antwortet sie mit Fehler 522.
 
 ---
 
@@ -174,7 +174,7 @@ GitHub → Repository `kalender` → **Settings → Secrets and variables → Ac
 Nur falls der Pages-Name nicht `kalender` ist: Reiter **Variables** → `CLOUDFLARE_PAGES_PROJECT` = dein Projektname.
 
 Danach: **Actions** → Workflow **„CI“** → „Run workflow“. Ist CI grün, startet **„Web deploy“** automatisch.
-Die Web-App ist danach unter `https://<projektname>.pages.dev` erreichbar.
+Die Web-App ist danach unter `https://kalender-eov.pages.dev` erreichbar.
 
 ---
 
@@ -256,7 +256,7 @@ E-Mail-Adresse eingeben → **Code senden** → 6-stelligen Code aus der Mail ei
 
 ## 9. Web-App am PC als App installieren (Microsoft Edge)
 
-1. `https://<projektname>.pages.dev` in **Microsoft Edge** öffnen und anmelden (Code per Mail, wie am iPhone).
+1. `https://kalender-eov.pages.dev` in **Microsoft Edge** öffnen und anmelden (Code per Mail, wie am iPhone).
 2. Menü **⋯ → Apps → „Diese Website als App installieren“** (oder das App-Symbol rechts in der Adressleiste) → „Installieren“.
 3. „Kalender“ erscheint im Startmenü und kann an die Taskleiste angeheftet werden.
 
