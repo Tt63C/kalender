@@ -240,3 +240,22 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
   rufen `private.add_lww_guard(...)` auf.
 - Damit können auch die Standardbereiche mit festem altem Zeitstempel (2000-01-01) „gesät“ werden: Eine echte Serverversion
   (z. B. umbenannt) gewinnt immer.
+
+### Datenschicht: ein Store-Interface, Repositories mit Domänenlogik
+
+- `DataStore` (`src/data/DataStore.ts`) mit drei Implementierungen: SQLite (iOS, setzt `_dirty`), Supabase (Web), Memory (Tests).
+  Die Repositories (`src/features/*/repository.ts`) enthalten die Logik einmal für beide Plattformen und sind ohne Gerät
+  testbar. Das erfüllt §4 (Repository-Interface pro Entität; Native/Web unterscheiden sich nur im Speicher).
+- Jede Änderung läuft über `commit()`: zod-Validierung, Speichern, Änderungs-Event, und ein `ChangeSet` mit den
+  Vorversionen → Grundlage für Rückgängig (§13.6), auch am PC.
+- Kein hartes Löschen im Client: „endgültig löschen“ datiert `deleted_at` zurück, die 30-Tage-Bereinigung entfernt die
+  Zeile überall. Funktioniert offline und synchronisiert wie jede Änderung.
+- Feste IDs (UUID v5, `stableId`) für Zeilen mit fachlichem Schlüssel: Einstellungen, Kalender-Zuordnung, Overlay, Mirror,
+  Standardbereiche → keine Unique-Konflikte zwischen iPhone und PC.
+- Zeitstempel werden lokal im `toISOString()`-Format gespeichert (Text-Vergleich in SQLite korrekt), nur
+  `server_updated_at` bleibt der exakte Server-String.
+- `useData(tables, key, load)`: iOS lädt neu bei Änderungs-Events; Web nutzt TanStack Query (`networkMode: offlineFirst`,
+  `refetchInterval` 60 s, Cache 7 Tage in IndexedDB über `idb-keyval`, `buster` = User-ID). Loader liefern nur JSON-taugliche
+  Daten, weil der Web-Cache serialisiert wird. Persister-API aus den Typdefinitionen von 5.108.7 geprüft.
+  Link: https://tanstack.com/query/v5/docs/framework/react/plugins/persistQueryClient
+- Modus und Kalenderansicht: Zustand-Stores mit `persist` (AsyncStorage, im Web localStorage), pro Gerät.

@@ -1,0 +1,27 @@
+import { randomUUID } from 'expo-crypto';
+
+import { createAreaRepository } from '@/features/areas/repository';
+import { createEventRepository } from '@/features/calendar/eventsRepository';
+import { createInboxRepository } from '@/features/inbox/repository';
+import { createReminderRepository } from '@/features/reminders/repository';
+import { createSettingsRepository } from '@/features/settings/repository';
+
+import type { DataStore } from './DataStore';
+import type { RepoContext } from './rows';
+
+export function createRepositories(ctx: RepoContext) {
+  return {
+    ctx,
+    areas: createAreaRepository(ctx),
+    events: createEventRepository(ctx),
+    reminders: createReminderRepository(ctx),
+    inbox: createInboxRepository(ctx),
+    settings: createSettingsRepository(ctx),
+  };
+}
+
+export type Repositories = ReturnType<typeof createRepositories>;
+
+export function appContext(store: DataStore): RepoContext {
+  return { store, now: () => new Date(), newId: randomUUID };
+}
