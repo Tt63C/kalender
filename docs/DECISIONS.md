@@ -133,3 +133,42 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
 - GitHub-hosted Runner `macos-26` (arm64) ist GA (26.02.2026), Default-Xcode 26.6 → erfüllt Xcode ≥ 26.4.
 - Links: https://github.blog/changelog/2026-02-26-macos-26-is-now-generally-available-for-github-hosted-runners/ ·
   https://github.com/actions/runner-images
+
+## 2026-12-08 – Ergänzung 1 eingearbeitet
+
+### Ergänzung 1 = `PROMPT.md` §13
+
+- Inhalt von `PROMPT-Ergaenzung-1.md` als Abschnitt 13 angehängt (Vorrang bei Widersprüchen), Querverweise in §7.1, §7.2,
+  §7.7, §7.16 und §10. Die Einzeldatei ist danach entfernt → eine einzige Quelle.
+
+### Seitenmenü ersetzt Tabs erst in Phase 1
+
+- Phase 0 behält das Tab-Gerüst, damit die laufende Abnahme (Sideload, Login, PWA) nicht verändert wird.
+  Der Drawer (expo-router) kommt mit Phase 1; Version und Doku-Link werden dann hier notiert.
+
+### Neue Tabellen/Spalten nur per neuer Migration, in ihrer Phase
+
+- `inbox_items`, `trash_external`, `travel_mode` (Phase 1); `templates`, `template_id`, `lists.target_type/target_ref` (Phase 2);
+  Habit-Felder `preferred_*`, `mini_*`, `habit_logs.status 'mini'` (Phase 3); `briefings.kind 'weekly'` (Phase 5).
+- Jeweils neue Supabase-Migration + neue Drizzle-Migration; `20261207120000_init.sql` bleibt unverändert, auch solange sie
+  noch nicht eingespielt ist (Regel aus Ergänzung 1, Schritt 4). Schema-Paritätstest deckt die neuen Spalten mit ab.
+
+### Ein gemeinsamer Parser für Schnelleingabe (§7.2) und Inbox-Erkennung (§13.2)
+
+- Beide Funktionen parsen deutschen Freitext lokal mit chrono-node. Ein Parser, eine Testsuite (≥ 30 Sätze), statt zwei
+  getrennter Implementierungen mit abweichendem Verhalten.
+
+### Abend-Flow ersetzt standardmäßig die Abendvorschau
+
+- §13.10 hat Vorrang vor §7.7: Standard ist ein gemeinsamer Abend-Flow zur smarten Check-in-Zeit; Einstellung „getrennt“
+  stellt die separate Abendvorschau-Benachrichtigung wieder her.
+
+### URL-Schema für Schnellerfassung
+
+- Bereits in `app.config.ts` vorhanden: `kalender` (Release) / `kalender-dev` (Dev). §13.3 nutzt `kalender://capture`.
+  Keine Entitlements, kein Siri, keine Extension.
+
+### Offen: MKDirections-Verkehrsmittel (Phase 4)
+
+- Welche Transporttypen MKDirections für ETA unterstützt, wird vor der Umsetzung in der Apple-Doku geprüft und hier mit Link
+  nachgetragen. Nicht unterstützte Modi nutzen den manuellen Standardwert aus den Einstellungen.

@@ -153,7 +153,8 @@ Zeiten immer in UTC speichern, Anzeige in `Europe/Berlin`.
 - Bereiche frei erstellbar: Name, Farbe (12er-Palette für Dark Mode), Icon, Scope Arbeit/Privat, Film-Modul an/aus, Standard-Anlass für Outfits.
 - Beim ersten Start anlegen: „Arbeit“ (work, Film an) und „Privat“ (private).
 - Bereichsseite mit Tabs: **Termine · Listen · Notizen & Dateien · Habits**.
-- Globaler **Modus-Umschalter** oben: Alle / Arbeit / Privat. Filtert Kalender, Hub und Listen. Zustand bleibt gespeichert.
+- Navigation der App: Seitenmenü statt Tab-Bar, Bereiche direkt im Menü → **siehe 13.1**.
+- Globaler **Modus-Umschalter** (im Seitenmenü, siehe 13.1): Alle / Arbeit / Privat. Filtert Kalender, Hub und Listen. Zustand bleibt gespeichert.
 - Termine erscheinen in der Farbe ihres Bereichs.
 
 ### 7.2 Kalender
@@ -166,6 +167,7 @@ Zeiten immer in UTC speichern, Anzeige in `Europe/Berlin`.
 - **Mirror für den PC:** Bei jedem Sync schreibt das iPhone iCloud-Termine von −30 bis +180 Tagen in `external_event_mirror`; nicht mehr vorhandene werden soft-deleted. Am PC sind iCloud-Termine schreibgeschützt (Hinweis „Bearbeiten am iPhone“).
 - **Weiterleitung (Phase 2):** Am PC in einem Bereich mit iCloud-Schreibziel angelegte Termine bekommen `pending_ical_export = true`; das iPhone legt sie beim nächsten Sync per EventKit in iCloud an, übernimmt die Zusatzdaten ins Overlay und löscht den App-Termin.
 - **Schnelleingabe (Phase 2):** Textfeld, z. B. „Do 7 Uhr Dreh Offenbach 10h“ → Vorschau → Speichern. Lokaler Parser (chrono-node, deutsche Locale + eigene Regeln), **keine AI**. Tests mit mind. 30 deutschen Beispielsätzen.
+  → Wird mit der Inbox-Erkennung (13.2) zu **einem** gemeinsamen Parser zusammengeführt.
 
 ### 7.3 Erinnerungen (lokale Notifications)
 - Pro Termin mehrere Erinnerungen (Vorlagen: 0, 5, 15, 30, 60 min, 1 Tag, eigene).
@@ -207,11 +209,12 @@ Zeiten immer in UTC speichern, Anzeige in `Europe/Berlin`.
 - Reine Funktionen `computeStreak()` und `weeklyProgress()` mit Tests für alle 3 Modi.
 
 ### 7.7 Morning Hub & Briefings
-- Startscreen am Morgen (Standard bis 12:00, danach Kalender): Datum · Weckzeit / „Losfahren um“ · Wetter (jetzt, Min/Max, stündlich bis abends, Regenwahrscheinlichkeit, Wind) · Outfit-Vorschlag · Termine heute (nach Modus gefiltert) · Habits heute zum Abhaken · heute fällige Listenpunkte · Reaktivierungsfragen · AI-Coach-Hinweis.
+- Startscreen am Morgen (Standard bis 12:00, danach Tages-Zeitstrahl auf demselben Screen „Heute“, siehe 13.1): Datum · Weckzeit / „Losfahren um“ · Wetter (jetzt, Min/Max, stündlich bis abends, Regenwahrscheinlichkeit, Wind) · Outfit-Vorschlag · Termine heute (nach Modus gefiltert) · Habits heute zum Abhaken · heute fällige Listenpunkte · Reaktivierungsfragen · AI-Coach-Hinweis.
 - Der Briefing-Text zu den Terminen wird **lokal aus Vorlagen** erzeugt, keine AI. Beispiel:
   „Heute 3 Termine. Erster: 07:00 Dreh (Call), 35 min Fahrt – losfahren 06:25. 4–9 °C, Regen ab 14 Uhr (70 %). Gym: 1/3 diese Woche.“
 - **Morgen-Push:** lokale Notification 2 min nach der Weckzeit mit Kurzfassung.
 - **Abendvorschau:** lokale Notification zur eingestellten Zeit (Standard 21:00): erster Termin morgen, Weckzeit, Wetter, Outfit-Idee.
+  → Standardmäßig ersetzt durch den Abend-Flow (13.10); Einstellung „getrennt“ stellt dieses Verhalten wieder her.
 - Beide werden bei jeder Datenänderung mit aktuellem Inhalt neu geplant.
 - Briefings in `briefings` speichern, damit der PC sie anzeigen kann.
 
@@ -278,6 +281,7 @@ Zeiten immer in UTC speichern, Anzeige in `Europe/Berlin`.
 
 ### 7.16 Einstellungen
 Bereiche · Zuordnung der iCloud-Kalender (inkl. Schreibziel) · Standardwecker pro Wochentag · Smart-Wake-Werte · Check-in-Fenster · Zeit der Abendvorschau · Zuhause-Standort · Modus · AI an/aus · Film-Modul · Speicher · Sync-Status · Export (JSON aller Tabellen + Dateiliste) · Abmelden.
+Ergänzt durch 13.x: Standard-Verkehrsmittel + manuelle Fahrzeit je Verkehrsmittel (13.12) · Abend-Flow gemeinsam/getrennt (13.10) · Schwelle „voller Tag“ (13.9) · Zeit des Wochenrückblicks (13.11).
 
 ### 7.17 Windows-PC (PWA)
 - `npx expo export -p web`, PWA-Manifest + Service Worker (Workbox) für Offline-Lesen. Kostenloses Hosting (Cloudflare Pages bevorzugt, Deploy per GitHub Action). Anleitung zur Installation als App in Microsoft Edge.
@@ -340,6 +344,11 @@ AlarmKit-Modul + Smart Wake, Wetter, Morning Hub, Briefings + Morgen-/Abend-Noti
 **Phase 4 – Extras**
 Kleiderschrank + Freistellung + Outfit-Regeln, Dispo-Import, MapKit-Fahrzeit.
 
+**Phase 5 – Rückblick** (aus Ergänzung 1)
+Wochenrückblick (13.11), danach Review des Ideen-Parkplatzes (13.14).
+
+Die Zuordnung der Ergänzung-1-Funktionen zu den Phasen 1–5 steht in **13.13**.
+
 Nach jeder Phase: Release-IPA bauen, iPhone-Testcheckliste liefern, `ROADMAP.md` abhaken.
 
 ---
@@ -357,3 +366,155 @@ Nach jeder Phase: Release-IPA bauen, iPhone-Testcheckliste liefern, `ROADMAP.md`
 ## 12. Erster Auftrag
 
 Starte mit **Phase 0**. Gib mir zuerst den Plan (Plan Mode), stelle deine offenen Fragen – mindestens: Bundle-ID, Repo privat oder öffentlich, Hosting-Wahl für die PWA – und warte auf mein OK.
+
+---
+
+## 13. Ergänzung 1 – Navigation & neue Funktionen
+
+> Eingearbeitet am 2026-12-08. Ergänzt die Abschnitte 1–12 und hat bei Widersprüchen **Vorrang**.
+> Alle Regeln aus Abschnitt 0 und 2 gelten weiter (0 €, Gratis-Apple-ID ohne Extensions/Siri, keine Kalenderdaten an die Cloud-AI).
+> Neue Tabellen und Spalten nur über **neue** Migrationen (Supabase SQL + Drizzle).
+
+### 13.1 Navigation: Seitenmenü statt Tabs (ersetzt jede Tab-Navigation)
+
+- expo-router **Drawer** (Seitenmenü). Keine Tab-Bar.
+- **Öffnen:** Menü-Button **unten links** (einhändig erreichbar, nicht oben links) und Wischen vom linken Rand. Das Wischen nur auf Hauptscreens, in Unterseiten bleibt die iOS-Zurück-Geste.
+- **Inhalt des Menüs**, von oben nach unten:
+  1. Modus-Umschalter Alle / Arbeit / Privat
+  2. Heute · Kalender · Inbox (mit Zähler offener Einträge) · Habits
+  3. **Bereiche**, direkt als Liste mit Farbpunkt (jeder Bereich ein Eintrag) + „Bereich hinzufügen“
+  4. Notizen · Personen · Papierkorb
+  5. Einstellungen
+- **Startscreen:** „Heute“. Bis 12:00 zeigt er den Morning Hub, danach den Tages-Zeitstrahl (gleicher Screen, anderer Fokus).
+- **Plus-Button** unten rechts auf allen Hauptscreens → Universal-Eingabe (13.2). **Suche** als Lupe oben rechts (13.7).
+- **Windows-PWA ab 1024 px:** Das Menü ist dauerhaft als Seitenleiste sichtbar (wie in 7.17).
+
+### 13.2 Inbox & Universal-Eingabe
+
+**Phase 1 (Basis):** Der Plus-Button öffnet ein einzeiliges Eingabe-Sheet mit Tastatur-Fokus. „Speichern“ legt einen Inbox-Eintrag an. Im Inbox-Screen:
+- Wischen nach rechts → Bereich zuweisen,
+- Wischen nach links → löschen (mit Rückgängig),
+- Tippen → umwandeln in Termin, Aufgabe oder Notiz.
+
+**Phase 2 (Erkennung, alles lokal, keine AI):**
+- Datum/Uhrzeit erkannt (chrono-node, deutsche Locale) → Vorschlag **Termin**
+- beginnt mit `-` oder `[]` → **Aufgabe** (Punkt in der Liste „Aufgaben“ des Bereichs)
+- `#name` → Bereich, `@name` → Person verknüpfen, `!` → heute fällig
+- sonst → **Notiz** in der Inbox
+- Ein Chip zeigt den erkannten Typ, ein Tipp wechselt den Typ vor dem Speichern. Vorlagen-Chips (13.4) stehen darunter.
+- Jeder Bereich bekommt beim Anlegen automatisch eine Liste „Aufgaben“.
+
+**Tabelle `inbox_items`:** text, source `'app'|'shortcut'|'web'`, processed_at null (+ gemeinsame Sync-Spalten).
+
+Tests: Parser mit mind. 30 deutschen Eingaben.
+
+### 13.3 Schnellerfassung per Back-Tap & Diktat (Phase 2)
+
+- URL-Schema der App (Expo `scheme`):
+  - `<scheme>://capture` → öffnet direkt das Eingabe-Sheet,
+  - `<scheme>://capture?text=<urlencoded>` → speichert sofort in die Inbox und zeigt eine kurze Bestätigung.
+  - Beides muss auch beim Kaltstart funktionieren.
+- Keine Entitlements nötig. Kein Siri, keine Extension.
+- In `docs/INSTALL.md` eine Schritt-für-Schritt-Anleitung (mit deutschen iOS-Menünamen):
+  1. Kurzbefehl „Schnellerfassung“: Aktion „URL öffnen“ mit `<scheme>://capture`.
+  2. Kurzbefehl „Diktat in Inbox“: „Text diktieren“ → „URL öffnen“ mit `<scheme>://capture?text=` + Diktat (URL-codiert).
+  3. Einstellungen → Bedienungshilfen → Tippen → Auf Rückseite tippen → Doppeltippen = „Schnellerfassung“, Dreifachtippen = „Diktat in Inbox“.
+
+### 13.4 Vorlagen (Phase 2) – keine vorinstallierten, ich lege sie selbst an
+
+- **Vorlage:** Name, Bereich, Dauer, Startzeit optional, Erinnerungen, Verkehrsmittel, Vorbereitungszeit, Film-Standardwerte (falls Film-Bereich), **Packliste** (Liste von Punkten), verknüpftes **Habit** optional.
+- „Als Vorlage speichern“ bei jedem Termin.
+- Aus einer Vorlage erstellen: Chip im Plus-Sheet → Datum/Uhrzeit wählen → fertig.
+- Ist ein Habit verknüpft, wird es nach Ende des Termins für diesen Tag als erledigt markiert (im Check-in korrigierbar).
+- **Tabelle `templates`:** area_id, title, duration_min, default_start `'HH:MM'` null, reminders json, travel_mode, prep_minutes null, film_defaults json null, checklist_items json (Text-Array), habit_id null.
+- `events` und `external_event_meta` bekommen `template_id` null.
+
+### 13.5 Packlisten je Termin-Typ (Phase 2)
+
+- Wird ein Termin aus einer Vorlage mit Packliste erstellt, entsteht eine **eigene Checkliste für genau diesen Termin** (jede Instanz frisch, nichts wird global abgehakt).
+- `lists` bekommt `target_type` null und `target_ref` null, damit eine Liste an einem Termin oder iCloud-Termin hängen kann.
+- Jedem Termin kann man auch von Hand eine Checkliste anhängen.
+- Der Abend-Flow (13.10) zeigt die Packlisten für morgen: „Packliste Drehtag: 3/12“.
+
+### 13.6 Rückgängig & Papierkorb (Phase 1)
+
+- Jedes Löschen ist ein Soft Delete (existiert schon) → Leiste „Gelöscht · Rückgängig“ für 6 s.
+- Rückgängig auch für: Abhaken, Verschieben per Drag, Bereich zuweisen (Session-Stapel der letzten 10 Aktionen).
+- **Papierkorb-Screen:** alles, was vor ≤ 30 Tagen gelöscht wurde → Wiederherstellen oder endgültig löschen (mit Rückfrage). Danach automatische Bereinigung (wie in 6).
+- **iCloud-Termine:** Löschen über EventKit ist endgültig. Deshalb vorher einen Snapshot speichern (Titel, Zeiten, rrule, Ort, Notizen, Kalender, Overlay-Daten) in der Tabelle `trash_external` (snapshot json). Wiederherstellen legt den Termin neu an und verknüpft das Overlay mit der neuen ID.
+
+### 13.7 Globale Suche
+
+- **Phase 1:** Termine (eigene + iCloud).
+- **Phase 2:** zusätzlich Notizen, Personen, Listenpunkte, Inbox, Bereiche, Dateinamen von Anhängen.
+- **iOS:** SQLite FTS5 für App-Tabellen (in expo-sqlite aktivieren, siehe Doku). iCloud-Termine über EventKit im Zeitraum −1 bis +1 Jahr, lokal nach Titel und Ort gefiltert.
+- **Web:** Supabase-Abfrage (Postgres-Volltextsuche oder `ilike`).
+- Ergebnisse nach Typ gruppiert, zuletzt gesucht, Treffer hervorgehoben. Ziel: unter 150 ms bei 5.000 Einträgen.
+
+### 13.8 Freie Slots finden & Habit-Slot-Vorschlag (Phase 3) – nur lokal, keine AI
+
+- Reine Funktion `findFreeSlots({ range, minDurationMin, window, includeOption2 })` mit Tests (mind. 15 Fälle). Sie berücksichtigt:
+  - alle Termine (App + iCloud); `cancelled` zählt als frei, `option_1` als belegt, `option_2` einstellbar,
+  - Fahrzeit- und Vorbereitungspuffer,
+  - Schlafenszeit (aus den Wecker-Einstellungen, Standard 23:00–07:00).
+- **Screen „Freie Zeit“:** Dauer (30/60/90/120/eigene), Zeitraum (diese Woche / nächste / eigener), Tageszeit-Filter → Liste der Slots → Tippen legt einen Termin an (optional aus Vorlage).
+- **Habit-Slot-Vorschlag:** Habits bekommen `preferred_duration_min` und `preferred_window` `'morning'|'afternoon'|'evening'|'any'`. Liegt ein Habit mit Wochenziel zurück, zeigen Heute und Habits z. B.: „Gym: noch 2× diese Woche – frei: Mi 18:00–19:30, Fr 07:00–08:00“ → „Einplanen“ legt nach Bestätigung einen Termin an (aus der verknüpften Vorlage, falls vorhanden).
+- Diese Funktionen nutzen Kalenderdaten und laufen deshalb **ausschließlich lokal**, nie über `ai-coach`.
+
+### 13.9 Mini-Version an vollen Tagen (Phase 3)
+
+- Habits bekommen `mini_title` null (z. B. „5 Seiten lesen“) und `mini_counts_for_streak` bool (Standard true).
+- `habit_logs.status` wird um `'mini'` erweitert.
+- **Voller Tag** = belegte Zeit zwischen Weckzeit und 22:00 ≥ Schwelle (Standard 8 h, einstellbar) **oder** kein freier Slot ≥ `preferred_duration_min`.
+- An vollen Tagen zeigt „Heute“ die Mini-Version statt der vollen. Beide bleiben abhakbar.
+- Die Statistik zeigt das Verhältnis voll/mini.
+- Reine Funktion `isFullDay()` + Tests; `computeStreak()` berücksichtigt `mini`.
+
+### 13.10 Abend-Flow: Check-in + „Morgen vorbereiten“ (Phase 3, Outfit ab Phase 4)
+
+- **Standard: ein einziger Abend-Flow** statt zwei getrennter Benachrichtigungen. Er kommt zur smarten Check-in-Zeit (7.5) und **ersetzt die separate Abendvorschau-Benachrichtigung**. Einstellung „getrennt“ möglich.
+- **Schritte als Karten**, jeder mit „Weiter“, „Überspringen“ jederzeit möglich:
+  1. **Heute:** Habits abhaken, Bewertung 1–5, Freitext (der bisherige Check-in)
+  2. **Wecker morgen:** Smart-Wake-Zeit mit Herleitung, bestätigen oder anpassen
+  3. **Packlisten** für morgen
+  4. **Outfit** für morgen (erst ab Phase 4, vorher ausgeblendet)
+  5. **Morgen auf einen Blick:** erster Termin, Wetter, Anzahl Termine
+- „Fertig“ speichert den Check-in und markiert den Abend als erledigt.
+
+### 13.11 Wochenrückblick sonntags (neue Phase 5)
+
+- Lokal erzeugt, Sonntag zur eingestellten Zeit (Standard 19:00) als lokale Benachrichtigung → Screen:
+  - Stunden pro Bereich,
+  - Erfüllung je Habit + Serienänderung + voll/mini,
+  - Verlauf der Check-in-Bewertungen (7 Tage),
+  - bester Tag,
+  - Ausblick auf die nächste Woche (erste Termine, Anzahl freier Slots).
+- Optional ein AI-Kommentar **nur auf Habit-Daten** (Payload-Regeln aus 7.9).
+- Wird in `briefings` gespeichert; `kind` um `'weekly'` erweitern. Der PC zeigt ihn ebenfalls an.
+
+### 13.12 Verkehrsmittel: gemischt, pro Termin wählbar
+
+- Neue Spalte `travel_mode` `'car'|'transit'|'bike'|'walk'` null in `events`, `external_event_meta`, `templates`. Standard aus den Einstellungen, pro Termin überschreibbar (Chip im Termin-Formular).
+- Phase 4 (MapKit-ETA): passenden Transporttyp verwenden. Prüfe, welche Typen MKDirections unterstützt. Für nicht unterstützte Modi gilt der manuelle Standardwert pro Verkehrsmittel aus den Einstellungen.
+
+---
+
+### 13.13 Phasen-Zuordnung
+
+| Phase | Neu hinzu |
+|---|---|
+| 1 | Seitenmenü-Navigation, Inbox-Basis, Rückgängig + Papierkorb, Suche (Termine), `travel_mode` im Datenmodell |
+| 2 | Inbox-Erkennung, URL-Schema + Back-Tap/Diktat-Anleitung, Vorlagen, Packlisten, globale Suche komplett |
+| 3 | Freie Slots, Habit-Slot-Vorschlag, Mini-Version, Abend-Flow (ohne Outfit) |
+| 4 | Outfit-Schritt im Abend-Flow, MapKit-ETA je Verkehrsmittel |
+| 5 (neu) | Wochenrückblick, danach Review des Ideen-Parkplatzes mit mir |
+
+### 13.14 Ideen-Parkplatz (**nicht umsetzen**)
+
+- Verfügbarkeit als Text kopieren (für Produktionen)
+- Wetter-schlauer Wecker (Frost/Regen → früher wecken)
+- Text aus anderen Apps über Kurzbefehl im Teilen-Menü in die Inbox
+- „Heute vor einem Jahr“
+- Personen-Notiz 15 min vor einem Termin
+- Tagessatz- & Stundentracking
+- Golden Hour / Sonnenstand

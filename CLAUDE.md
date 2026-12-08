@@ -1,6 +1,7 @@
 # Kalender – Arbeitsregeln für Claude Code
 
 Vollständige Spezifikation: `PROMPT.md` (verbindlich). Diese Datei ist die Kurzfassung.
+Ergänzung 1 (Seitenmenü, Inbox, Vorlagen, Papierkorb, Suche, freie Slots, Abend-Flow, Phase 5) ist `PROMPT.md` §13 und hat Vorrang.
 
 ## Ziel
 
