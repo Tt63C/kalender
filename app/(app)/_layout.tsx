@@ -1,5 +1,33 @@
-import { AppTabs } from '@/shared/ui/AppTabs';
+import { Stack } from 'expo-router';
+
+import { DataProvider } from '@/data/DataProvider';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { UndoBar } from '@/features/undo/UndoBar';
+import { colors } from '@/shared/theme';
 
 export default function AppLayout() {
-  return <AppTabs />;
+  const { session } = useAuth();
+  // The root layout only renders this group when signed in (Stack.Protected).
+  if (session === null) return null;
+
+  return (
+    <DataProvider userId={session.user.id}>
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          headerShadowVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="capture"
+          options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents' }}
+        />
+      </Stack>
+      <UndoBar />
+    </DataProvider>
+  );
 }
