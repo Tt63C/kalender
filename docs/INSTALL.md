@@ -237,6 +237,15 @@ iPhone und PC im **selben WLAN**. „Kalender Dev“ auf dem iPhone öffnen → 
 E-Mail-Adresse eingeben → **Code senden** → 6-stelligen Code aus der Mail eingeben (iOS schlägt ihn über der Tastatur vor)
 → du landest auf „Heute“. Danach **3.6** erledigen.
 
+### 7.4 Kalender einrichten (ab Phase 1)
+
+1. **Menü** (unten links) → **Einstellungen** → **iCloud-Kalender** → „Zugriff erlauben“ → **Vollzugriff**.
+2. Jedem Kalender einen **Bereich** zuordnen, nicht benötigte **ausblenden**, optional einen Kalender als
+   **Schreibziel** eines Bereichs wählen (neue Termine dieses Bereichs landen dann in iCloud).
+3. Beim ersten Termin mit Erinnerung fragt iOS nach **Mitteilungen** → „Erlauben“
+   (sonst später: Einstellungen → **Erinnerungen**).
+4. **Sync** in den Einstellungen zeigt „Synchron“; am PC erscheinen iCloud-Termine danach schreibgeschützt.
+
 ---
 
 ## 8. Alltag: Release-App, Neusignieren, Updates
@@ -250,7 +259,9 @@ E-Mail-Adresse eingeben → **Code senden** → 6-stelligen Code aus der Mail ei
 - **Alternative SideStore** (erneuert die Signatur auf dem iPhone selbst, ohne PC): https://docs.sidestore.io –
   Einrichtung einmalig mit PC; zählt als eine der 3 Apps.
 - **JS-Änderungen** brauchen keinen neuen Build: `npm start`, Dev-Client lädt den neuen Stand.
-  Neuer iOS-Build nur bei nativen Änderungen (neue native Pakete, Plugins, `app.config.ts`).
+  Neuer iOS-Build nur bei nativen Änderungen (neue native Pakete, Plugins, `app.config.ts`, `modules/`).
+- **Sichern**: Einstellungen → **Export** → „Daten exportieren“ → im Teilen-Menü „In Dateien sichern“
+  (am PC landet die Datei im Download-Ordner). Ergänzt das wöchentliche Server-Backup aus Schritt 10.
 
 ---
 
@@ -302,10 +313,13 @@ Die Passphrase ist `BACKUP_PASSPHRASE`. Danach liegen `schema.sql`, `data.sql`, 
 
 ## Fehlerbehebung
 
-| Problem                            | Lösung                                                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| App zeigt „Einrichtung fehlt“      | `.env` fehlt/leer (Dev) bzw. GitHub-Secrets fehlen (Release, Web) → Schritt 3.5 / 5, neu starten/bauen  |
-| Dev-Client findet den PC nicht     | Gleiches WLAN? Netzwerk „Privat“? Firewall-Regel 7.1? Alternativ `npx expo start --dev-client --tunnel` |
-| „Zu viele Versuche“ beim Code      | 60 Sekunden warten; Supabase begrenzt Mails pro Stunde                                                  |
-| App startet nach einer Woche nicht | Signatur abgelaufen → Schritt 8 (Neusignieren), **nicht** löschen                                       |
-| Web-Deploy übersprungen            | Cloudflare- oder Supabase-Secrets fehlen (Hinweis im Workflow-Lauf)                                     |
+| Problem                            | Lösung                                                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| App zeigt „Einrichtung fehlt“      | `.env` fehlt/leer (Dev) bzw. GitHub-Secrets fehlen (Release, Web) → Schritt 3.5 / 5, neu starten/bauen     |
+| Dev-Client findet den PC nicht     | Gleiches WLAN? Netzwerk „Privat“? Firewall-Regel 7.1? Alternativ `npx expo start --dev-client --tunnel`    |
+| „Zu viele Versuche“ beim Code      | 60 Sekunden warten; Supabase begrenzt Mails pro Stunde                                                     |
+| App startet nach einer Woche nicht | Signatur abgelaufen → Schritt 8 (Neusignieren), **nicht** löschen                                          |
+| Web-Deploy übersprungen            | Cloudflare- oder Supabase-Secrets fehlen (Hinweis im Workflow-Lauf)                                        |
+| Keine iCloud-Termine sichtbar      | iOS-Einstellungen → Apps → Kalender Dev/Kalender → Kalender: **Vollzugriff**; Kalender nicht ausgeblendet? |
+| Keine Erinnerungen                 | iOS-Einstellungen → Apps → … → Mitteilungen an; in der App unter Einstellungen → Erinnerungen prüfen       |
+| `db push` verbindet nicht          | `--remote` vergessen: `npx supabase@3.5.0 db push --remote` (ohne zielt CLI 3.x auf lokales Docker)        |

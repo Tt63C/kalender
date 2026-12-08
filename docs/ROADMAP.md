@@ -20,19 +20,19 @@ Quelle: `PROMPT.md` §10 und §13.13 (Ergänzung 1). Abhaken erst, wenn die Defi
 
 ## Phase 1 – Kalender-Kern & Sync
 
-- [ ] Bereiche (anlegen, Farben, Icons, Scope, Film-Modul, Standard-Anlass), Standardbereiche „Arbeit“/„Privat“
-- [ ] Eigene Termine inkl. Wiederholung und Ausnahmen
-- [ ] Ansichten: Tag, 3 Tage, Woche, Monat, Agenda
-- [ ] Modus-Umschalter Alle / Arbeit / Privat
-- [ ] iCloud über EventKit + Kalender-Zuordnung + Overlay + Mirror
-- [ ] Lokale Erinnerungen (Scheduler, 64er-Limit, Deep Links)
-- [ ] Sync-Engine (Push/Pull, LWW, Soft Delete, Status) + Tests
-- [ ] Export (JSON + Dateiliste)
-- [ ] Seitenmenü-Navigation statt Tabs (Drawer, Button unten links, Bereiche im Menü, Plus unten rechts, Lupe oben rechts, PWA-Seitenleiste ab 1024 px) (§13.1)
-- [ ] Inbox-Basis: Plus-Sheet, Inbox-Screen (Wischen: Bereich / Löschen, Tippen: umwandeln), Tabelle `inbox_items` (§13.2)
-- [ ] Rückgängig-Leiste (6 s, Stapel der letzten 10) + Papierkorb (30 Tage) + `trash_external` für iCloud-Termine (§13.6)
-- [ ] Globale Suche: Termine (eigene + iCloud), FTS5 auf iOS, Supabase am PC (§13.7)
-- [ ] `travel_mode` im Datenmodell (`events`, `external_event_meta`) + Standard in Einstellungen (§13.12)
+- [x] Bereiche (anlegen, 24 Farben, Icons, Scope, Film-Modul, Standard-Anlass), Standardbereiche „Arbeit“/„Privat“
+- [x] Eigene Termine inkl. Wiederholung und Ausnahmen
+- [x] Ansichten: Tag, 3 Tage, Woche, Monat, Agenda
+- [x] Modus-Umschalter Alle / Arbeit / Privat
+- [x] iCloud über EventKit + Kalender-Zuordnung + Overlay + Mirror
+- [x] Lokale Erinnerungen (Scheduler, 64er-Limit, Deep Links)
+- [x] Sync-Engine (Push/Pull, LWW, Soft Delete, Status) + Tests
+- [x] Export (JSON + Dateiliste)
+- [x] Seitenmenü-Navigation statt Tabs (Drawer, Button unten links, Bereiche im Menü, Plus unten rechts, Lupe oben rechts, PWA-Seitenleiste ab 1024 px) (§13.1)
+- [x] Inbox-Basis: Plus-Sheet, Inbox-Screen (Wischen: Bereich / Löschen, Tippen: umwandeln), Tabelle `inbox_items` (§13.2)
+- [x] Rückgängig-Leiste (6 s, Stapel der letzten 10) + Papierkorb (30 Tage) + `trash_external` für iCloud-Termine (§13.6)
+- [x] Globale Suche: Termine (eigene + iCloud), FTS5 auf iOS, Supabase am PC (§13.7)
+- [x] `travel_mode` im Datenmodell (`events`, `external_event_meta`) + Standard in Einstellungen (§13.12)
 - [ ] Release-IPA, iPhone-Testcheckliste
 - [ ] **Abnahme:** Flugmodus → Termin anlegen → Netz an → Termin am PC; iCloud-Termin am iPhone bearbeitbar, am PC schreibgeschützt
 

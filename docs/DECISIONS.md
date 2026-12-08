@@ -212,7 +212,7 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
   Link: https://docs.expo.dev/versions/v58.0.0/sdk/calendar/
 - **expo-notifications** mit `enableRemoteNotifications: false` → kein APNs-Entitlement. Entitlement-Plugin bleibt zweite Sicherung.
   Link: https://docs.expo.dev/versions/v58.0.0/sdk/notifications/
-- **expo-sharing ohne Config-Plugin:** Das Plugin richtet nur das *Empfangen* (Share Extension + App Group) ein – beides
+- **expo-sharing ohne Config-Plugin:** Das Plugin richtet nur das _Empfangen_ (Share Extension + App Group) ein – beides
   mit kostenloser Apple-ID verboten. `shareAsync(fileUri)` zum Senden braucht es nicht.
   Link: https://docs.expo.dev/versions/v58.0.0/sdk/sharing/
 - **Drawer:** in expo-router 58 enthalten (`expo-router/drawer`, basiert auf react-native-drawer-layout), kein
@@ -290,7 +290,7 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
   - Aufbau (Podspec, `expo-module.config.json`, `Exception`/`GenericException`, `OnStartObserving(event)`,
     `.runOnQueue(...)`, `EKRecurrenceRule`-Konstruktion) nach dem installierten `expo-calendar` 58 / `expo-modules-core`
     übernommen, weil die Expo-Doku keine Vorlage zeigt. Autolinking geprüft mit `npx expo-modules-autolinking resolve
-    --platform apple`. Links: https://docs.expo.dev/modules/module-api/ , https://docs.expo.dev/modules/get-started/
+--platform apple`. Links: https://docs.expo.dev/modules/module-api/ , https://docs.expo.dev/modules/get-started/
   - EventKit (Apple-Doku): `calendarItemExternalIdentifier` ist für alle Vorkommen einer Serie gleich und kann in mehreren
     Kalendern doppelt vorkommen → Auswahl über die Kalender-ID. `occurrenceDate` bleibt beim Verschieben eines Vorkommens
     gleich → stabiler `external_key`. `calendarItems(withExternalIdentifier:)` liefert erste Vorkommen;
@@ -360,7 +360,7 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
 - **iPhone:** SQLite-FTS5-Tabelle `events_fts` (Drizzle-Migration `0002_events_fts`, „custom“) als External-Content-
   Index über `events.title/location_text/notes`, gepflegt per Trigger. `expo-sqlite ~58.0.18` baut FTS5 ein
   (`enableFTS` Standard `true`; https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/). Tokenizer `unicode61
-  remove_diacritics 2` („cafe“ findet „Café“), Präfix-Index 2/3 für Suche beim Tippen. Alle Schreibzugriffe sind
+remove_diacritics 2` („cafe“ findet „Café“), Präfix-Index 2/3 für Suche beim Tippen. Alle Schreibzugriffe sind
   Upserts/DELETE (kein `INSERT OR REPLACE`), daher sehen die Trigger jede Änderung – geprüft mit `node:sqlite`
   inkl. `integrity-check` (`tests/node/sqlite-migrations.test.mjs`).
 - Anfrage: jedes Wort als `"wort"*`, alle müssen vorkommen; Operatoren aus der Eingabe werden zu normalen Wörtern.
