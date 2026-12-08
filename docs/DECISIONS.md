@@ -430,3 +430,20 @@ private Artifact „Kalender – Schrift & Look Vorschau“; gewählt wurde Vari
   die Zeit des gewählten Tages in Berliner Zeit, also auch am Tag der Zeitumstellung richtig.
   `@expo/ui` (SwiftUI) wäre die Alternative. Sie wurde verworfen, weil das Community-Paket stabil und mit Expo-Version
   gelistet ist. Im Web gibt es kein Drehrad, nur die korrigierte Texteingabe.
+
+### Datenmodell Phase 2 (§13.4, §13.5, §13.7)
+
+- Neue Tabelle `templates` (Vorlagen), eingerichtet wie jede synchronisierte Tabelle (RLS, Trigger, Sync-Index,
+  Last-Write-Wins-Schutz). `reminders` und `checklist_items` sind JSON-Arrays, `film_defaults` ist ein JSON-Objekt
+  mit Offsets relativ zum Beginn (`call_before_minutes`, `wrap_after_minutes`) und `film_status`. Die Form legt zod
+  fest (`templateReminderSchema`, `templateFilmDefaultsSchema`).
+- `template_id` in `events` und `external_event_meta`. Papierkorb-Snapshots aus Phase 1 haben das Feld nicht, sie
+  werden mit `template_id = null` gelesen (Test).
+- `lists.target_type`/`target_ref` (paarweise gesetzt oder beide null) für Packlisten an einem Termin oder
+  iCloud-Termin. Die Liste „Aufgaben“ je Bereich braucht keine eigene Spalte, ihre ID ist deterministisch
+  (UUID v5 aus Nutzer, Bereich und „tasks“), wie bei den Standardbereichen.
+- Suche auf dem iPhone: FTS5-Tabellen `notes_fts`, `people_fts`, `list_items_fts`, `inbox_items_fts` nach dem Muster
+  von `events_fts` (Drizzle-Migration `0004_search_fts`, `drizzle-kit generate --custom`). Bereiche und Dateinamen
+  von Anhängen sind wenige und kurz, dafür reicht `LIKE`.
+- **Reihenfolge beim Ausrollen:** zuerst `supabase db push`, dann den Code pushen. Sonst findet der Sync die Tabelle
+  `templates` nicht.

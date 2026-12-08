@@ -34,6 +34,7 @@ const EXPECTED_TABLES = [
   'people',
   'reminders',
   'settings',
+  'templates',
   'trash_external',
   'wardrobe_items',
 ];
@@ -369,6 +370,69 @@ describe('phase 1 migration', () => {
     await assert.rejects(
       asUser(USER_A, () =>
         db.query(`insert into public.trash_external (id, snapshot) values ($1, '[1]')`, [newId()]),
+      ),
+      /check constraint/,
+    );
+  });
+});
+
+describe('phase 2 additions', () => {
+  it('stores templates with JSON defaults and rejects bad durations and non-array lists', async () => {
+    const id = newId();
+    await asUser(USER_A, () =>
+      db.query(
+        `insert into public.templates (id, area_id, title, duration_min) values ($1, $2, 'Drehtag', 600)`,
+        [id, newId()],
+      ),
+    );
+    const { rows } = await db.query(
+      `select reminders, checklist_items, film_defaults, default_start from public.templates where id = $1`,
+      [id],
+    );
+    assert.deepEqual(rows[0], {
+      reminders: [],
+      checklist_items: [],
+      film_defaults: null,
+      default_start: null,
+    });
+    for (const bad of [
+      `insert into public.templates (id, area_id, title, duration_min) values ($1, $2, 'x', 0)`,
+      `insert into public.templates (id, area_id, title, duration_min, checklist_items) values ($1, $2, 'x', 30, '{}')`,
+      `insert into public.templates (id, area_id, title, duration_min, default_start) values ($1, $2, 'x', 30, '24:00')`,
+      `insert into public.templates (id, area_id, title, duration_min, film_defaults) values ($1, $2, 'x', 30, '[]')`,
+    ]) {
+      await assert.rejects(
+        asUser(USER_A, () => db.query(bad, [newId(), newId()])),
+        /check constraint/,
+      );
+    }
+  });
+
+  it('adds template_id to events and external_event_meta', async () => {
+    for (const table of ['events', 'external_event_meta']) {
+      const { rows } = await db.query(
+        `select 1 from information_schema.columns
+         where table_schema = 'public' and table_name = $1 and column_name = 'template_id'`,
+        [table],
+      );
+      assert.equal(rows.length, 1, table);
+    }
+  });
+
+  it('lets a list belong to an event, with target type and ref set together', async () => {
+    await asUser(USER_A, () =>
+      db.query(
+        `insert into public.lists (id, area_id, title, kind, target_type, target_ref)
+         values ($1, $2, 'Packliste', 'checklist', 'event', 'e1')`,
+        [newId(), newId()],
+      ),
+    );
+    await assert.rejects(
+      asUser(USER_A, () =>
+        db.query(
+          `insert into public.lists (id, area_id, title, kind, target_type) values ($1, $2, 'x', 'checklist', 'event')`,
+          [newId(), newId()],
+        ),
       ),
       /check constraint/,
     );

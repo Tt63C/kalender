@@ -50,6 +50,7 @@ const event = {
   shoot_day_no: 1,
   shoot_day_total: 3,
   travel_mode: 'car',
+  template_id: null,
   pending_ical_export: false,
 };
 

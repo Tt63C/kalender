@@ -22,6 +22,20 @@
       "when": 1796754778081,
       "tag": "0002_events_fts",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796770978400,
+      "tag": "0003_phase2",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796770986304,
+      "tag": "0004_search_fts",
+      "breakpoints": true
     }
   ]
 }

@@ -54,6 +54,8 @@ const filmFields = {
   shoot_day_no: z.int().min(1).nullable(),
   shoot_day_total: z.int().min(1).nullable(),
   travel_mode: z.enum(TRAVEL_MODES).nullable(),
+  /** Template the event was made from (§13.4); kept for "Als Vorlage speichern" and habit links. */
+  template_id: z.uuid().nullable(),
 };
 
 export const areaSchema = z.strictObject({
@@ -141,13 +143,21 @@ export const eventPersonSchema = z.strictObject({
   person_id: z.uuid(),
 });
 
-export const listSchema = z.strictObject({
-  ...syncedColumns,
-  area_id: z.uuid(),
-  title: z.string(),
-  kind: z.enum(LIST_KINDS),
-  sort_order: z.int(),
-});
+export const listSchema = z
+  .strictObject({
+    ...syncedColumns,
+    area_id: z.uuid(),
+    title: z.string(),
+    kind: z.enum(LIST_KINDS),
+    sort_order: z.int(),
+    /** Packing list of one event or iCloud event (§13.5); null for area lists. */
+    target_type: z.enum(EVENT_TARGET_TYPES).nullable(),
+    target_ref: z.string().min(1).nullable(),
+  })
+  .refine((l) => (l.target_type === null) === (l.target_ref === null), {
+    message: 'target_type and target_ref must be set together',
+    path: ['target_ref'],
+  });
 
 export const listItemSchema = z.strictObject({
   ...syncedColumns,
@@ -260,6 +270,32 @@ export const trashExternalSchema = z.strictObject({
   snapshot: z.record(z.string(), z.json()),
 });
 
+export const templateReminderSchema = z.strictObject({
+  offset_minutes: nonNegativeInt,
+  kind: z.enum(REMINDER_KINDS),
+});
+
+/** Film defaults of a template (§13.4); offsets are relative to the event start. */
+export const templateFilmDefaultsSchema = z.strictObject({
+  film_status: z.enum(FILM_STATUSES).nullable(),
+  call_before_minutes: nonNegativeInt.nullable(),
+  wrap_after_minutes: nonNegativeInt.nullable(),
+});
+
+export const templateSchema = z.strictObject({
+  ...syncedColumns,
+  area_id: z.uuid(),
+  title: z.string().min(1).max(200),
+  duration_min: z.int().min(1).max(10080),
+  default_start: clockTime.nullable(),
+  reminders: z.array(templateReminderSchema),
+  travel_mode: z.enum(TRAVEL_MODES).nullable(),
+  prep_minutes: nonNegativeInt.nullable(),
+  film_defaults: templateFilmDefaultsSchema.nullable(),
+  checklist_items: z.array(z.string().min(1)),
+  habit_id: z.uuid().nullable(),
+});
+
 /** Every synced table with its zod model, keyed by the Postgres table name. */
 export const tableSchemas = {
   areas: areaSchema,
@@ -283,6 +319,7 @@ export const tableSchemas = {
   settings: settingSchema,
   inbox_items: inboxItemSchema,
   trash_external: trashExternalSchema,
+  templates: templateSchema,
 } as const;
 
 export type TableName = keyof typeof tableSchemas;
@@ -309,3 +346,4 @@ export type Briefing = z.infer<typeof briefingSchema>;
 export type Setting = z.infer<typeof settingSchema>;
 export type InboxItem = z.infer<typeof inboxItemSchema>;
 export type TrashExternal = z.infer<typeof trashExternalSchema>;
+export type Template = z.infer<typeof templateSchema>;

@@ -50,6 +50,7 @@ function meta(key: string, overrides: Partial<ExternalMeta> = {}): ExternalMeta 
     shoot_day_no: null,
     shoot_day_total: null,
     travel_mode: 'bike',
+    template_id: null,
     ...overrides,
   };
 }
@@ -145,5 +146,18 @@ describe('iCloud delete snapshot', () => {
     expect(
       restoredMetas(single.snapshot, { externalId: 'NEW', recurring: false, occurrenceMs: OCC }),
     ).toEqual([{ key: 'NEW', data: expect.objectContaining({ travel_mode: 'bike', travel_minutes: 20 }) }]);
+  });
+
+  it('reads snapshots written before Phase 2 (no template_id) with template_id null', () => {
+    const plan = planIcloudDelete({ event: event(), scope: 'this', metas: METAS, reminders: [] });
+    const old = {
+      ...plan.snapshot,
+      meta: plan.snapshot.meta.map(({ occurrenceMs, data }) => {
+        const { template_id: _dropped, ...rest } = data;
+        return { occurrenceMs, data: rest };
+      }),
+    };
+    const parsed = icloudSnapshotSchema.parse(old);
+    expect(parsed.meta.every((m) => m.data.template_id === null)).toBe(true);
   });
 });

@@ -54,6 +54,7 @@ const EVENT_DEFAULTS = {
   shoot_day_no: null,
   shoot_day_total: null,
   pending_ical_export: false,
+  template_id: null,
 };
 
 /** Identifies one occurrence of an event (the event itself when it does not repeat). */

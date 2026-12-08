@@ -16,15 +16,18 @@ import { dayOf } from '@/shared/utils/wallTime';
 
 import type { NativeCalendarEvent, NativeEventFields, NativeRecurrence } from '../../../modules/calendar-ext';
 
-const metaDataSchema = externalEventMetaSchema.omit({
-  id: true,
-  user_id: true,
-  created_at: true,
-  updated_at: true,
-  server_updated_at: true,
-  deleted_at: true,
-  external_key: true,
-});
+const metaDataSchema = externalEventMetaSchema
+  .omit({
+    id: true,
+    user_id: true,
+    created_at: true,
+    updated_at: true,
+    server_updated_at: true,
+    deleted_at: true,
+    external_key: true,
+  })
+  // Snapshots written before Phase 2 have no template_id.
+  .extend({ template_id: z.uuid().nullable().default(null) });
 
 const recurrenceSchema = z.strictObject({
   frequency: z.enum(['daily', 'weekly', 'monthly', 'yearly']),

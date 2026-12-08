@@ -62,6 +62,7 @@ function filmColumns() {
     shoot_day_no: integer('shoot_day_no'),
     shoot_day_total: integer('shoot_day_total'),
     travel_mode: text('travel_mode', { enum: TRAVEL_MODES }),
+    template_id: text('template_id'),
   };
 }
 
@@ -198,8 +199,10 @@ export const lists = sqliteTable(
     title: text('title').notNull(),
     kind: text('kind', { enum: LIST_KINDS }).notNull(),
     sort_order: integer('sort_order').notNull().default(0),
+    target_type: text('target_type', { enum: EVENT_TARGET_TYPES }),
+    target_ref: text('target_ref'),
   },
-  (t) => [index('lists_dirty_idx').on(t._dirty)],
+  (t) => [index('lists_target_idx').on(t.target_ref), index('lists_dirty_idx').on(t._dirty)],
 );
 
 export const list_items = sqliteTable(
@@ -363,6 +366,27 @@ export const trash_external = sqliteTable(
   (t) => [index('trash_external_dirty_idx').on(t._dirty)],
 );
 
+export const templates = sqliteTable(
+  'templates',
+  {
+    ...syncedColumns(),
+    area_id: text('area_id').notNull(),
+    title: text('title').notNull(),
+    duration_min: integer('duration_min').notNull(),
+    default_start: text('default_start'),
+    reminders: text('reminders', { mode: 'json' })
+      .$type<{ offset_minutes: number; kind: (typeof REMINDER_KINDS)[number] }[]>()
+      .notNull()
+      .default([]),
+    travel_mode: text('travel_mode', { enum: TRAVEL_MODES }),
+    prep_minutes: integer('prep_minutes'),
+    film_defaults: text('film_defaults', { mode: 'json' }).$type<Record<string, unknown>>(),
+    checklist_items: stringArray('checklist_items').notNull().default([]),
+    habit_id: text('habit_id'),
+  },
+  (t) => [index('templates_dirty_idx').on(t._dirty)],
+);
+
 /** All synced tables, keyed by table name (same keys as tableSchemas in src/shared/models). */
 export const syncedTables = {
   areas,
@@ -386,6 +410,7 @@ export const syncedTables = {
   settings,
   inbox_items,
   trash_external,
+  templates,
 } as const;
 
 // ---------------------------------------------------------------------------

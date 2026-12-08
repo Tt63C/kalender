@@ -38,6 +38,7 @@ export type MetaPatch = Partial<
     | 'wrap_at'
     | 'shoot_day_no'
     | 'shoot_day_total'
+    | 'template_id'
   >
 >;
 
@@ -180,6 +181,7 @@ export function createIcalRepository(ctx: RepoContext) {
         shoot_day_no: current?.shoot_day_no ?? null,
         shoot_day_total: current?.shoot_day_total ?? null,
         travel_mode: current?.travel_mode ?? null,
+        template_id: current?.template_id ?? null,
         ...patch,
       };
       return commit(ctx, [write('external_event_meta', row)]);

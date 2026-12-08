@@ -24,16 +24,17 @@ async function migratedDatabase() {
 }
 
 describe('local SQLite migrations', () => {
-  it('apply cleanly and create all 21 synced tables plus sync_state', async () => {
+  it('apply cleanly and create all 22 synced tables plus sync_state', async () => {
     const db = await migratedDatabase();
     const tables = db
       .prepare(
         `select name from sqlite_master
-         where type = 'table' and name not like 'sqlite_%' and name not like 'events_fts%' order by name`,
+         where type = 'table' and name not like 'sqlite_%' and name not glob '*_fts*' order by name`,
       )
       .all()
       .map((r) => r.name);
-    assert.equal(tables.length, 22);
+    assert.equal(tables.length, 23);
+    assert.ok(tables.includes('templates'));
     assert.ok(tables.includes('sync_state'));
     assert.ok(tables.includes('inbox_items'));
     assert.ok(tables.includes('trash_external'));
@@ -94,4 +95,81 @@ describe('local SQLite migrations', () => {
     insert.run('l1');
     assert.throws(() => insert.run('l2'), /UNIQUE constraint failed/);
   });
+
+  it('create templates with JSON defaults and lists with an optional event target', async () => {
+    const db = await migratedDatabase();
+    db.prepare(
+      `insert into templates (id, user_id, created_at, updated_at, area_id, title, duration_min)
+       values ('t1', 'u1', '2026-12-09T10:00:00.000Z', '2026-12-09T10:00:00.000Z', 'a1', 'Drehtag', 600)`,
+    ).run();
+    const t = db.prepare(`select reminders, checklist_items, film_defaults, habit_id from templates`).get();
+    assert.equal(t.reminders, '[]');
+    assert.equal(t.checklist_items, '[]');
+    assert.equal(t.film_defaults, null);
+    assert.equal(t.habit_id, null);
+    db.prepare(
+      `insert into lists (id, user_id, created_at, updated_at, area_id, title, kind, target_type, target_ref)
+       values ('l1', 'u1', '2026-12-09T10:00:00.000Z', '2026-12-09T10:00:00.000Z', 'a1', 'Packliste',
+               'checklist', 'event', 'e1')`,
+    ).run();
+    assert.equal(db.prepare(`select target_ref from lists`).get().target_ref, 'e1');
+    const columns = db
+      .prepare(`select name from pragma_table_info('events')`)
+      .all()
+      .map((r) => r.name);
+    assert.ok(columns.includes('template_id'));
+  });
+
+  for (const [table, ftsTable, insertSql, updateSql] of [
+    [
+      'notes',
+      'notes_fts',
+      `insert into notes (id, user_id, created_at, updated_at, title, body_md)
+       values (?, 'u1', '2026-12-09T10:00:00.000Z', '2026-12-09T10:00:00.000Z', ?, '')
+       on conflict(id) do update set title = excluded.title`,
+    ],
+    [
+      'people',
+      'people_fts',
+      `insert into people (id, user_id, created_at, updated_at, name)
+       values (?, 'u1', '2026-12-09T10:00:00.000Z', '2026-12-09T10:00:00.000Z', ?)
+       on conflict(id) do update set name = excluded.name`,
+    ],
+    [
+      'list_items',
+      'list_items_fts',
+      `insert into list_items (id, user_id, created_at, updated_at, list_id, text)
+       values (?, 'u1', '2026-12-09T10:00:00.000Z', '2026-12-09T10:00:00.000Z', 'l1', ?)
+       on conflict(id) do update set text = excluded.text`,
+    ],
+    [
+      'inbox_items',
+      'inbox_items_fts',
+      `insert into inbox_items (id, user_id, created_at, updated_at, text)
+       values (?, 'u1', '2026-12-09T10:00:00.000Z', '2026-12-09T10:00:00.000Z', ?)
+       on conflict(id) do update set text = excluded.text`,
+    ],
+  ]) {
+    it(`keep the ${table} full-text index in step with upserts and deletes`, async () => {
+      const db = await migratedDatabase();
+      const upsert = db.prepare(insertSql);
+      const find = (q) =>
+        db
+          .prepare(
+            `select t.id from ${ftsTable} f join ${table} t on t.rowid = f.rowid where ${ftsTable} match ? order by t.id`,
+          )
+          .all(q)
+          .map((r) => r.id);
+      upsert.run('r1', 'Café Müller');
+      upsert.run('r2', 'Kamera Akkus');
+      assert.deepEqual(find('"cafe"*'), ['r1']);
+      assert.deepEqual(find('"mull"*'), ['r1']);
+      upsert.run('r1', 'Stativ');
+      assert.deepEqual(find('"cafe"*'), []);
+      assert.deepEqual(find('"stat"*'), ['r1']);
+      db.prepare(`delete from ${table} where id = 'r2'`).run();
+      assert.deepEqual(find('"kamera"*'), []);
+      db.exec(`insert into ${ftsTable}(${ftsTable}) values('integrity-check')`);
+    });
+  }
 });

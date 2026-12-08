@@ -35,6 +35,7 @@ function event(overrides: Partial<AppEvent>): AppEvent {
     shoot_day_no: null,
     shoot_day_total: null,
     travel_mode: null,
+    template_id: null,
     pending_ical_export: false,
     ...overrides,
   };
