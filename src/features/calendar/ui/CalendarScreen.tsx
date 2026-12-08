@@ -1,7 +1,8 @@
 /**
  * Calendar (PROMPT.md §7.2): Tag, 3 Tage, Woche, Monat, Agenda. Swipe or arrows page through
- * periods, "Heute" jumps back. Desktop shortcuts (§7.17): N new, T today, 1–5 view.
+ * periods, "Heute" jumps back. Desktop shortcuts (§7.17): N new, T today, 1–5 view, / search.
  */
+import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -72,6 +73,7 @@ export function CalendarScreen() {
     () => ({
       n: () => openNewEvent(),
       t: goToToday,
+      '/': () => router.push('/search'),
       ...Object.fromEntries(CALENDAR_VIEWS.map((v, i) => [String(i + 1), () => setView(v)])),
     }),
     [goToToday, setView],

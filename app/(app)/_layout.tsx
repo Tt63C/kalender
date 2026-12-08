@@ -24,6 +24,7 @@ export default function AppLayout() {
         }}
       >
         <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
+        <Stack.Screen name="search" options={{ title: 'Suche' }} />
         <Stack.Screen
           name="capture"
           options={{ presentation: 'formSheet', headerShown: false, sheetAllowedDetents: 'fitToContents' }}

@@ -354,3 +354,19 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
     Felder; dann gilt eine Serie als `ruleLost`.
   - Am PC sind iCloud-Snapshots nur sichtbar und endgültig löschbar; wiederhergestellt wird am iPhone.
 - Snapshots älter als 30 Tage verlassen beim App-Start den Papierkorb (`trash.expire()`).
+
+### Suche, Phase 1: Termine (PROMPT.md §13.7)
+
+- **iPhone:** SQLite-FTS5-Tabelle `events_fts` (Drizzle-Migration `0002_events_fts`, „custom“) als External-Content-
+  Index über `events.title/location_text/notes`, gepflegt per Trigger. `expo-sqlite ~58.0.18` baut FTS5 ein
+  (`enableFTS` Standard `true`; https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/). Tokenizer `unicode61
+  remove_diacritics 2` („cafe“ findet „Café“), Präfix-Index 2/3 für Suche beim Tippen. Alle Schreibzugriffe sind
+  Upserts/DELETE (kein `INSERT OR REPLACE`), daher sehen die Trigger jede Änderung – geprüft mit `node:sqlite`
+  inkl. `integrity-check` (`tests/node/sqlite-migrations.test.mjs`).
+- Anfrage: jedes Wort als `"wort"*`, alle müssen vorkommen; Operatoren aus der Eingabe werden zu normalen Wörtern.
+- iCloud-Termine: EventKit −1/+1 Jahr, einmal pro Such-Screen geladen, lokal nach Titel und Ort gefiltert.
+- **PC:** Supabase `ilike` auf das längste Wort (Vorfilter, max. 500), dann dieselbe Alle-Wörter-Regel;
+  iCloud aus dem Mirror (−30/+180 Tage).
+- Serien erscheinen einmal (nächstes Vorkommen, sonst das letzte). Gruppen „Termine“ / „iCloud-Termine“,
+  Treffer hervorgehoben, „Zuletzt gesucht“ (8) nur auf dem Gerät.
+- Zugang: Lupe oben rechts auf jedem Hauptscreen, am PC im Kalender die Taste `/`.

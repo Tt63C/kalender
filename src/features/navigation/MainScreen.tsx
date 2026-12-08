@@ -11,7 +11,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { colors, space, touchTarget } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { IconButton } from '@/shared/ui/IconButton';
-import { Menu, Plus } from '@/shared/ui/icons';
+import { Menu, Plus, Search } from '@/shared/ui/icons';
 
 import { useIsDesktop } from './useIsDesktop';
 
@@ -54,7 +54,10 @@ export function MainScreen({
           </AppText>
         )}
       </View>
-      <View style={styles.actions}>{headerActions}</View>
+      <View style={styles.actions}>
+        {headerActions}
+        <IconButton icon={Search} accessibilityLabel="Suchen" onPress={() => router.push('/search')} />
+      </View>
     </View>
   );
 

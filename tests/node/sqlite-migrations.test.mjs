@@ -28,7 +28,8 @@ describe('local SQLite migrations', () => {
     const db = await migratedDatabase();
     const tables = db
       .prepare(
-        `select name from sqlite_master where type = 'table' and name not like 'sqlite_%' order by name`,
+        `select name from sqlite_master
+         where type = 'table' and name not like 'sqlite_%' and name not like 'events_fts%' order by name`,
       )
       .all()
       .map((r) => r.name);
@@ -54,6 +55,34 @@ describe('local SQLite migrations', () => {
     assert.equal(row.exdates, '[]');
     assert.equal(row._dirty, 0);
     assert.equal(row.server_updated_at, null);
+  });
+
+  it('keep the events full-text index in step with inserts, updates and deletes', async () => {
+    const db = await migratedDatabase();
+    const insert = db.prepare(
+      `insert into events (id, user_id, created_at, updated_at, area_id, title, start_at, end_at, location_text)
+       values (?, 'u1', '2026-12-07T10:00:00.000Z', '2026-12-07T10:00:00.000Z', 'a1', ?,
+               '2026-12-08T06:00:00.000Z', '2026-12-08T16:00:00.000Z', ?)
+       on conflict(id) do update set title = excluded.title, location_text = excluded.location_text`,
+    );
+    const find = (q) =>
+      db
+        .prepare(
+          `select e.id from events_fts join events e on e.rowid = events_fts.rowid
+           where events_fts match ? order by e.id`,
+        )
+        .all(q)
+        .map((r) => r.id);
+    insert.run('e1', 'Dreh Musikvideo', 'Café Offenbach');
+    insert.run('e2', 'Zahnarzt', null);
+    assert.deepEqual(find('"cafe"*'), ['e1']);
+    assert.deepEqual(find('"musik"*'), ['e1']);
+    insert.run('e1', 'Schnitt', 'Studio');
+    assert.deepEqual(find('"dreh"*'), []);
+    assert.deepEqual(find('"schnitt"*'), ['e1']);
+    db.prepare(`delete from events where id = 'e2'`).run();
+    assert.deepEqual(find('"zahnarzt"*'), []);
+    db.exec(`insert into events_fts(events_fts) values('integrity-check')`);
   });
 
   it('enforce one habit log per habit and day', async () => {
