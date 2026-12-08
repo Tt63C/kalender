@@ -109,7 +109,13 @@ public class CalendarExtModule: Module {
       guard let event = self.findEvent(externalId, occurrenceMs: occurrenceMs, calendarId: calendarId) else {
         return nil
       }
-      return CalendarExtModule.serialize(event)
+      var result = CalendarExtModule.serialize(event)
+      // Start of the whole series: needed to restore a deleted series (trash snapshot).
+      if let first = self.firstOccurrence(externalId, calendarId: event.calendar?.calendarIdentifier) {
+        result["seriesStartMs"] = CalendarExtModule.millis(first.startDate)
+        result["seriesEndMs"] = CalendarExtModule.millis(first.endDate)
+      }
+      return result
     }.runOnQueue(queue)
 
     AsyncFunction("createEvent") { (calendarId: String, fields: EventFields, recurrence: RecurrenceFields?) -> [String: Any?] in
@@ -295,6 +301,42 @@ public class CalendarExtModule: Module {
     }
   }
 
+  private static func isoWeekday(_ day: EKWeekday) -> Int {
+    // EKWeekday: 1 = Sunday … 7 = Saturday.
+    day.rawValue == 1 ? 7 : day.rawValue - 1
+  }
+
+  /// The first recurrence rule in the shape of RecurrenceFields, or nil when it uses parts the app
+  /// cannot recreate (monthly by weekday, set positions, several months …).
+  private static func recurrence(_ event: EKEvent) -> [String: Any?]? {
+    guard let rule = event.recurrenceRules?.first else {
+      return nil
+    }
+    if rule.daysOfTheMonth != nil || rule.monthsOfTheYear != nil || rule.weeksOfTheYear != nil
+      || rule.daysOfTheYear != nil || rule.setPositions != nil {
+      return nil
+    }
+    let frequency: String
+    switch rule.frequency {
+    case .daily: frequency = "daily"
+    case .weekly: frequency = "weekly"
+    case .monthly: frequency = "monthly"
+    case .yearly: frequency = "yearly"
+    @unknown default: return nil
+    }
+    let days = rule.daysOfTheWeek ?? []
+    if days.contains(where: { $0.weekNumber != 0 }) || (frequency != "weekly" && !days.isEmpty) {
+      return nil
+    }
+    return [
+      "frequency": frequency,
+      "interval": rule.interval,
+      "weekdays": days.map { isoWeekday($0.dayOfTheWeek) },
+      "count": rule.recurrenceEnd.flatMap { $0.occurrenceCount > 0 ? $0.occurrenceCount : nil },
+      "untilMs": rule.recurrenceEnd?.endDate.map { millis($0) }
+    ]
+  }
+
   private static func serialize(_ event: EKEvent) -> [String: Any?] {
     let start: Date = event.startDate
     let end: Date = event.endDate
@@ -311,7 +353,8 @@ public class CalendarExtModule: Module {
       "location": event.location,
       "notes": event.notes,
       "recurring": event.hasRecurrenceRules || event.isDetached,
-      "occurrenceMs": millis(original)
+      "occurrenceMs": millis(original),
+      "recurrence": recurrence(event)
     ]
   }
 }

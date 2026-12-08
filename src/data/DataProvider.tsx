@@ -16,6 +16,10 @@ export function DataProvider({ userId, children }: { userId: string; children: R
     repos.areas.ensureDefaults().catch((error: unknown) => {
       console.error('Creating the default areas failed', error);
     });
+    // iCloud snapshots older than 30 days leave the trash (PROMPT.md §13.6).
+    repos.trash.expire().catch((error: unknown) => {
+      console.error('Cleaning up the trash failed', error);
+    });
   }, [repos]);
 
   useSyncEngine(repos);

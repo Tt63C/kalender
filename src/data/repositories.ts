@@ -6,6 +6,7 @@ import { createEventRepository } from '@/features/calendar/eventsRepository';
 import { createInboxRepository } from '@/features/inbox/repository';
 import { createReminderRepository } from '@/features/reminders/repository';
 import { createSettingsRepository } from '@/features/settings/repository';
+import { createTrashRepository } from '@/features/trash/repository';
 
 import type { DataStore } from './DataStore';
 import type { RepoContext } from './rows';
@@ -19,6 +20,7 @@ export function createRepositories(ctx: RepoContext) {
     inbox: createInboxRepository(ctx),
     settings: createSettingsRepository(ctx),
     ical: createIcalRepository(ctx),
+    trash: createTrashRepository(ctx),
   };
 }
 

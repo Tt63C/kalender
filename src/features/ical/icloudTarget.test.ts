@@ -1,6 +1,7 @@
 import { startOfDay } from '@/shared/utils/wallTime';
 
-import { fieldsOf, nativeFields, nativeRecurrence } from './icloudTarget';
+import { fieldsOf, nativeFields } from './icloudTarget';
+import { nativeRecurrence } from './nativeRecurrence';
 
 describe('iCloud form mapping', () => {
   it('converts form fields to module fields', () => {

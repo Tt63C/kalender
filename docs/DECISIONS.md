@@ -331,3 +331,26 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
 - Berechtigung wird erst gefragt, wenn es etwas zu erinnern gibt; Status und Button in den Einstellungen.
 - Tippen öffnet per `data.url` den Termin (`/event/<id>?start=` bzw. `/external/<key>`), auch beim Kaltstart.
 - Web: keine Mitteilungen (PWA), Hinweis in den Einstellungen.
+
+### Papierkorb & gelöschte iCloud-Termine (Phase 1, PROMPT.md §13.6)
+
+- Papierkorb zeigt gelöschte Termine, Inbox-Einträge und Snapshots gelöschter iCloud-Termine der letzten 30 Tage.
+  „Endgültig löschen“ (mit Rückfrage) setzt `deleted_at` 31 Tage zurück und `updated_at` auf jetzt: Die Zeile
+  verschwindet sofort aus der Liste, synchronisiert wie jede Änderung und wird von der täglichen Bereinigung
+  (`purge_deleted`) überall entfernt – auch offline möglich.
+- Ein Termin kommt mit den Erinnerungen zurück, die mit ihm gelöscht wurden (gleicher `deleted_at`).
+- Ein einzelnes gelöschtes Vorkommen einer App-Serie ist ein `exdate`, kein gelöschter Datensatz: Es lässt sich
+  über „Rückgängig“ zurückholen, erscheint aber nicht im Papierkorb.
+- **iCloud:** Vor dem Löschen über EventKit speichert die App einen Snapshot in `trash_external`
+  (`trash/icloudSnapshot.ts`, zod `.strict()`, getestet): Felder, Kalender, Regel, Overlay-Zeilen, Erinnerungen.
+  - „Nur dieser“ → kommt als Einzeltermin zurück; „dieser und folgende“ → neue Serie ab dem Vorkommen
+    (Rest-COUNT über `continuationRule`); „alle“ → Serie ab dem ersten Vorkommen.
+  - Regeln, die die App nicht nachbauen kann (z. B. „jeden 2. Dienstag im Monat“), werden als `ruleLost`
+    markiert: Wiederherstellen bringt dann nur den ersten Termin zurück.
+  - Wiederherstellen legt den Termin neu an und hängt Overlay und Erinnerungen an die neue ID.
+  - „Rückgängig“ nach dem Löschen stellt aus dem Snapshot wieder her.
+  - Dafür liefert `calendar-ext` jetzt `recurrence`, `seriesStartMs` und `seriesEndMs`
+    (`EKRecurrenceRule`, wie expo-calendar 58 sie in `Conversions.swift` liest). Ohne neuen Build fehlen diese
+    Felder; dann gilt eine Serie als `ruleLost`.
+  - Am PC sind iCloud-Snapshots nur sichtbar und endgültig löschbar; wiederhergestellt wird am iPhone.
+- Snapshots älter als 30 Tage verlassen beim App-Start den Papierkorb (`trash.expire()`).

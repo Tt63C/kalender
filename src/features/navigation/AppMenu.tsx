@@ -23,6 +23,7 @@ import {
   Settings,
   StickyNote,
   Sun,
+  Trash,
   type LucideIcon,
 } from '@/shared/ui/icons';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl';
@@ -145,6 +146,7 @@ export function AppMenu(props: DrawerContentComponentProps & { footer?: ReactNod
       <Section>
         {item('Notizen', '/notes', StickyNote)}
         {item('Personen', '/people', Contact)}
+        {item('Papierkorb', '/trash', Trash)}
       </Section>
 
       <Section>{item('Einstellungen', '/settings', Settings)}</Section>

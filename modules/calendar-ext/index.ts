@@ -18,6 +18,14 @@ export type NativeCalendarEvent = {
   recurring: boolean;
   /** Original start of the occurrence (EventKit occurrenceDate); equals startMs for single events. */
   occurrenceMs: number;
+  /**
+   * Rule of a recurring event; null when it has none or uses parts the app cannot recreate.
+   * Missing (undefined) in builds before the trash step.
+   */
+  recurrence?: NativeRecurrence | null;
+  /** getEvent only: start/end of the series' first occurrence. */
+  seriesStartMs?: number;
+  seriesEndMs?: number;
 };
 
 export type NativeEventFields = {

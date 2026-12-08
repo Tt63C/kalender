@@ -9,6 +9,7 @@ export const DRAWER_ROUTES = [
   'habits',
   'notes',
   'people',
+  'trash',
   'settings',
   'area/[id]',
 ] as const;

@@ -2,23 +2,19 @@
  * Saving the event form to iCloud (EventKit via modules/calendar-ext) plus the app's overlay data
  * (area, travel, reminders). Only used on the iPhone.
  */
-import { mergeChanges } from '@/data/rows';
+import { EMPTY_CHANGES, mergeChanges } from '@/data/rows';
 import type { Repositories } from '@/data/repositories';
 import type { EventFields, EventFormState } from '@/features/calendar/eventForm';
 import type { FormTarget, SaveResult } from '@/features/calendar/formTargets';
 import { FormError, icloudFields } from '@/features/calendar/formTargets';
-import { parseRule, type RecurrenceSpec } from '@/features/calendar/recurrence';
-import { addDays, startOfDay } from '@/shared/utils/wallTime';
+import { parseRule } from '@/features/calendar/recurrence';
 
-import {
-  CalendarExt,
-  type NativeCalendarEvent,
-  type NativeEventFields,
-  type NativeRecurrence,
-} from '../../../modules/calendar-ext';
+import { CalendarExt, type NativeCalendarEvent, type NativeEventFields } from '../../../modules/calendar-ext';
 
 import { calendarAccess } from './eventKit';
+import { deleteIcloudEvent, restoreIcloudEvent } from './icloudTrash';
 import { externalKey } from './externalKey';
+import { nativeRecurrence } from './nativeRecurrence';
 import { toOccurrence } from './occurrences';
 
 function moduleOrThrow() {
@@ -34,18 +30,6 @@ export function nativeFields(fields: EventFields): NativeEventFields {
     allDay: fields.all_day,
     location: fields.location_text,
     notes: fields.notes,
-  };
-}
-
-export function nativeRecurrence(spec: RecurrenceSpec | null): NativeRecurrence | null {
-  if (spec === null) return null;
-  return {
-    frequency: spec.freq,
-    interval: spec.interval,
-    weekdays: spec.freq === 'weekly' ? spec.weekdays : [],
-    count: spec.end.kind === 'count' ? spec.end.count : null,
-    // Last moment of the last local day.
-    untilMs: spec.end.kind === 'until' ? startOfDay(addDays(spec.end.until, 1)).getTime() - 1 : null,
   };
 }
 
@@ -108,7 +92,7 @@ export function createInIcloud(repos: Repositories) {
 /**
  * Editing an iCloud event. `mappingAreaId` is the area of its calendar: choosing it again stores
  * no override. Only single changes can be undone (series edits in EventKit cannot be reverted
- * reliably).
+ * reliably). Deleting keeps a snapshot in the trash (PROMPT.md §13.6).
  */
 export function icloudEventTarget(
   repos: Repositories,
@@ -141,6 +125,17 @@ export function icloudEventTarget(
         undoable: span === 'this',
       };
     },
-    remove: null,
+    async remove(scope) {
+      const { trashId } = await deleteIcloudEvent(repos, event, scope);
+      return {
+        label: 'iCloud-Termin gelöscht',
+        // The snapshot stays in the trash; undo restores from it (EventKit cannot undelete).
+        changes: EMPTY_CHANGES,
+        revert: async () => {
+          await restoreIcloudEvent(repos, trashId);
+        },
+        undoable: true,
+      };
+    },
   };
 }
