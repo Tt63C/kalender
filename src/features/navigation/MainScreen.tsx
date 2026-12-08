@@ -24,8 +24,6 @@ type MainScreenProps = {
   toolbar?: ReactNode;
   /** false for screens that manage their own scrolling (calendar grids, lists). */
   scroll?: boolean;
-  /** Plus button action; default opens the capture sheet. */
-  onPlus?: () => void;
   children: ReactNode;
 };
 
@@ -38,7 +36,6 @@ export function MainScreen({
   headerActions,
   toolbar,
   scroll = true,
-  onPlus,
   children,
 }: MainScreenProps) {
   const navigation = useNavigation();
@@ -94,7 +91,7 @@ export function MainScreen({
           variant="accent"
           size={26}
           accessibilityLabel="Neu erfassen"
-          onPress={onPlus ?? (() => router.push('/capture'))}
+          onPress={() => router.push('/capture')}
         />
       </View>
     </SafeAreaView>

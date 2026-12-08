@@ -143,7 +143,7 @@ export function CalendarScreen() {
   }
 
   return (
-    <MainScreen title="Kalender" toolbar={toolbar} scroll={false} onPlus={() => openNewEvent()}>
+    <MainScreen title="Kalender" toolbar={toolbar} scroll={false}>
       {error !== null && (
         <AppText style={styles.error}>Termine konnten nicht geladen werden: {error.message}</AppText>
       )}

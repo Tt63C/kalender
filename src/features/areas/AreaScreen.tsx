@@ -67,7 +67,6 @@ export function AreaScreen({ areaId }: { areaId: string }) {
       toolbar={
         <SegmentedControl accessibilityLabel="Bereichsinhalt" options={TABS} value={tab} onChange={setTab} />
       }
-      onPlus={tab === 'events' ? () => openNewEvent({ areaId }) : undefined}
     >
       {tab === 'events' && (
         <>
