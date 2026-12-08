@@ -2,10 +2,13 @@ import Constants from 'expo-constants';
 import { useState } from 'react';
 import { Platform } from 'react-native';
 
+import { AreasCard } from '@/features/areas/AreasCard';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { ExportCard } from '@/features/export/ExportCard';
 import { CalendarMappingCard } from '@/features/ical/CalendarMappingCard';
 import { MainScreen } from '@/features/navigation/MainScreen';
 import { NotificationCard } from '@/features/reminders/NotificationCard';
+import { TravelSettingsCard } from '@/features/settings/TravelSettingsCard';
 import { SyncCard } from '@/features/sync/SyncStatus';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
@@ -40,9 +43,12 @@ export default function SettingsScreen() {
         <Button label="Abmelden" variant="danger" loading={busy} onPress={() => void onSignOut()} />
         {error !== null && <AppText variant="small">{error}</AppText>}
       </Card>
+      <AreasCard />
       <CalendarMappingCard />
       <NotificationCard />
+      <TravelSettingsCard />
       <SyncCard />
+      <ExportCard />
       <Card title="App">
         <InfoRow label="Version" value={Constants.expoConfig?.version ?? '–'} />
         <InfoRow label="Variante" value={variantLabel()} />

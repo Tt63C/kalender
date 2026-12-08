@@ -370,3 +370,14 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
 - Serien erscheinen einmal (nächstes Vorkommen, sonst das letzte). Gruppen „Termine“ / „iCloud-Termine“,
   Treffer hervorgehoben, „Zuletzt gesucht“ (8) nur auf dem Gerät.
 - Zugang: Lupe oben rechts auf jedem Hauptscreen, am PC im Kalender die Taste `/`.
+
+### Einstellungen & Export (Phase 1, PROMPT.md §7.16)
+
+- Neu in den Einstellungen: Bereiche (Reihenfolge per ↑/↓, Tippen = bearbeiten, archivierte am Ende),
+  Anreise (Standard-Verkehrsmittel + manuelle Fahrzeit je Verkehrsmittel, §13.12), Standard-Erinnerungen, Export.
+  Im Termin zeigt der Chip „Standard (Auto)“, was gerade Standard ist; `travel_mode = null` heißt „Standard“.
+- Export: JSON aller Tabellen (gelöschte Zeilen inkl., erkennbar an `deleted_at`) + Dateiliste der Anhänge,
+  `format: "kalender-export"`, `version: 1`. iPhone: Datei im Cache-Ordner, dann Teilen-Menü
+  (`expo-file-system ~58.0.16` `File`/`Paths.cache`, `expo-sharing ~58.0.24` `shareAsync` mit `UTI public.json`;
+  Typen der installierten Pakete geprüft, https://docs.expo.dev/versions/v58.0.0/sdk/filesystem/,
+  https://docs.expo.dev/versions/v58.0.0/sdk/sharing/). PC: Download per Blob-URL.

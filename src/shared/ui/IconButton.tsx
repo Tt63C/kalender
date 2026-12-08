@@ -14,13 +14,27 @@ type IconButtonProps = Omit<PressableProps, 'children' | 'style'> & {
 };
 
 /** Icon-only button with a 44 pt touch target. */
-export function IconButton({ icon: Icon, variant = 'plain', size = 22, color, ...rest }: IconButtonProps) {
+export function IconButton({
+  icon: Icon,
+  variant = 'plain',
+  size = 22,
+  color,
+  disabled,
+  ...rest
+}: IconButtonProps) {
   const tint = color ?? (variant === 'accent' ? colors.onAccent : colors.text);
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: disabled === true }}
+      disabled={disabled}
       hitSlop={4}
-      style={({ pressed }) => [styles.base, styles[variant], pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.base,
+        styles[variant],
+        pressed && styles.pressed,
+        disabled === true && styles.disabled,
+      ]}
       {...rest}
     >
       <Icon color={tint} size={size} strokeWidth={2} />
@@ -37,6 +51,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   plain: {},
+  disabled: {
+    opacity: 0.35,
+  },
   filled: {
     backgroundColor: colors.surface2,
     borderWidth: StyleSheet.hairlineWidth,

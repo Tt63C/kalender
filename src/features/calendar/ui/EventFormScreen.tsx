@@ -280,7 +280,12 @@ type EventFormProps = {
 };
 
 export function EventForm({ initial, areas, target, isNew }: EventFormProps) {
+  const repos = useRepos();
   const pushUndo = useUndoStore((s) => s.push);
+  // "Standard" = the means of travel from the settings (§13.12), shown on the chip.
+  const defaultTravel = useData(['settings'], ['setting', 'default_travel_mode'], () =>
+    repos.settings.get('default_travel_mode'),
+  );
   const [form, setForm] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -409,7 +414,11 @@ export function EventForm({ initial, areas, target, isNew }: EventFormProps) {
       <Card title="Anreise">
         <ChipRow>
           <Chip
-            label="Standard"
+            label={
+              defaultTravel.data === undefined
+                ? 'Standard'
+                : `Standard (${TRAVEL_MODE_LABELS[defaultTravel.data]})`
+            }
             selected={form.travelMode === null}
             onPress={() => update({ travelMode: null })}
           />
