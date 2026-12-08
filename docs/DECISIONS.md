@@ -447,3 +447,19 @@ private Artifact „Kalender – Schrift & Look Vorschau“; gewählt wurde Vari
   von Anhängen sind wenige und kurz, dafür reicht `LIKE`.
 - **Reihenfolge beim Ausrollen:** zuerst `supabase db push`, dann den Code pushen. Sonst findet der Sync die Tabelle
   `templates` nicht.
+
+### Pakete Phase 2 (alle über `npx expo install`, Versionen = SDK-58-Empfehlung)
+
+| Paket | Version | Doku | Hinweis |
+|---|---|---|---|
+| expo-contacts | ~58.0.12 | https://docs.expo.dev/versions/v58.0.0/sdk/contacts/ | `Contact.presentPicker()` für einen einzelnen Kontakt. Das Notizfeld eines Kontakts wird nicht gelesen, dafür bräuchte es ein Apple-Entitlement. Text: `NSContactsUsageDescription` aus infoPlist. |
+| expo-document-picker | ~58.0.5 | https://docs.expo.dev/versions/v58.0.0/sdk/document-picker/ | Plugin **nicht** eingetragen: Es setzt nur iCloud-Container-Entitlements (`ios.usesIcloudStorage`). |
+| expo-image-picker | ~58.0.10 | https://docs.expo.dev/versions/v58.0.0/sdk/imagepicker/ | Plugin mit deutschen Texten und `microphonePermission: false`, weil nur Fotos gewählt werden. Ohne diesen Eintrag schrieb das automatisch angewendete Plugin einen englischen Mikrofon-Text. |
+| expo-image-manipulator | ~58.0.16 | https://docs.expo.dev/versions/v58.0.0/sdk/imagemanipulator/ | `ImageManipulator.manipulate(uri).resize()` → `renderAsync()` → `saveAsync({ compress: 0.8, format: JPEG })`. |
+| react-native-webview | 14.0.1 | https://docs.expo.dev/versions/v58.0.0/sdk/webview/ | PDF-Vorschau auf dem iPhone. Im Web öffnet sich ein neuer Tab. |
+| expo-glass-effect / expo-blur | ~58.0.6 | siehe Design-System | – |
+| @react-native-community/datetimepicker | 9.2.1 | siehe Uhrzeit-Eingabe | – |
+| chrono-node | ^2.10.3 (npm, reines JS) | https://github.com/wanasit/chrono | Deutsche Datumserkennung (`chrono.de`) für die Inbox. |
+
+Geprüft mit `APP_VARIANT=release npx expo config --type introspect`: keine Entitlements, alle Berechtigungstexte auf
+Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem Prebuild bleibt die zweite Sicherung.

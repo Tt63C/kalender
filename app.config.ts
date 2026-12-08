@@ -25,16 +25,19 @@ const isDev = variant === 'dev';
 const CALENDAR_PERMISSION =
   'Kalender zeigt deine iCloud-Termine an und legt Termine in den Kalendern an, die du ausgewählt hast.';
 
+const CAMERA_PERMISSION =
+  'Kalender nutzt die Kamera für Fotos als Dateianhang, für Dispos und für deinen Kleiderschrank.';
+const PHOTOS_PERMISSION =
+  'Kalender greift auf deine Fotos zu, damit du Bilder an Termine, Notizen und Listen anhängen kannst.';
+
 const infoPlist = {
   NSCalendarsFullAccessUsageDescription: CALENDAR_PERMISSION,
   NSContactsUsageDescription:
     'Kalender importiert auf deinen Wunsch einzelne Kontakte als Personen, um sie mit Terminen zu verknüpfen.',
   NSLocationWhenInUseUsageDescription:
     'Kalender nutzt deinen Standort für das Wetter am Morgen und zur Berechnung der Fahrzeit.',
-  NSCameraUsageDescription:
-    'Kalender nutzt die Kamera für Fotos als Dateianhang, für Dispos und für deinen Kleiderschrank.',
-  NSPhotoLibraryUsageDescription:
-    'Kalender greift auf deine Fotos zu, damit du Bilder an Termine, Notizen und Listen anhängen kannst.',
+  NSCameraUsageDescription: CAMERA_PERMISSION,
+  NSPhotoLibraryUsageDescription: PHOTOS_PERMISSION,
   NSAlarmKitUsageDescription:
     'Kalender stellt Wecker für dich – auch den Smart-Wake-Wecker, der sich nach deinem ersten Termin richtet.',
   NSLocalNetworkUsageDescription:
@@ -89,6 +92,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         enableRemoteNotifications: false,
       },
     ],
+    [
+      'expo-image-picker',
+      {
+        // Same German texts as infoPlist; only photos are picked, never video, so no microphone.
+        photosPermission: PHOTOS_PERMISSION,
+        cameraPermission: CAMERA_PERMISSION,
+        microphonePermission: false,
+      },
+    ],
+    // expo-document-picker's plugin is deliberately NOT listed: it only adds iCloud container
+    // entitlements (ios.usesIcloudStorage), which a free Apple ID cannot use. Picking files works without it.
     // expo-sharing's config plugin is deliberately NOT used: it only configures *receiving*
     // shares via a Share Extension + App Group, both unavailable to a free Apple ID.
     [
