@@ -34,6 +34,18 @@ export const areaColors = [
   { key: 'sand', label: 'Sand', hex: '#C9A27E' },
   { key: 'lime', label: 'Limette', hex: '#A3E635' },
   { key: 'slate', label: 'Schiefer', hex: '#9AA5B1' },
+  { key: 'rose', label: 'Rosé', hex: '#FF8FA3' },
+  { key: 'coral', label: 'Koralle', hex: '#FF9472' },
+  { key: 'amber', label: 'Bernstein', hex: '#FFBF47' },
+  { key: 'olive', label: 'Oliv', hex: '#C2C26B' },
+  { key: 'mint', label: 'Mint', hex: '#8EF0C4' },
+  { key: 'emerald', label: 'Smaragd', hex: '#34D399' },
+  { key: 'cyan', label: 'Cyan', hex: '#22D3EE' },
+  { key: 'lavender', label: 'Lavendel', hex: '#C9B6FF' },
+  { key: 'magenta', label: 'Magenta', hex: '#E879F9' },
+  { key: 'peach', label: 'Pfirsich', hex: '#FFC6A0' },
+  { key: 'copper', label: 'Kupfer', hex: '#D98E5A' },
+  { key: 'steel', label: 'Stahlblau', hex: '#7FA6C9' },
 ] as const;
 
 export type AreaColor = (typeof areaColors)[number];

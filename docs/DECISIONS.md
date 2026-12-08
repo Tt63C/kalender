@@ -308,3 +308,9 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
 - Mirror: bei jedem Sync −30/+180 Tage (Berliner Tage), nur geänderte Zeilen werden geschrieben, verschwundene
   soft-deleted. Fehler beim Mirror stoppen den Sync der App-Daten nicht.
 - iPhone liest iCloud-Termine direkt aus EventKit (`useExternalItems.native.ts`), der PC aus dem Mirror (schreibgeschützt).
+
+### Bereichsfarben: 24 statt 12
+
+- Auf Wunsch des Nutzers (08.12.2026) erweitert: PROMPT.md §7.1 nennt eine 12er-Palette, jetzt 24 Farben.
+  Jede Farbe hat ≥ 4,5:1 Kontrast auf `colors.surface`, und je zwei Farben unterscheiden sich um ΔE (CIE76) ≥ 12
+  (`theme.test.ts`). Bestehende Bereiche behalten ihre Farbe (gespeichert als Hex-Wert).
