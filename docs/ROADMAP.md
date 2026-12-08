@@ -11,12 +11,12 @@ Quelle: `PROMPT.md` §10 und §13.13 (Ergänzung 1). Abhaken erst, wenn die Defi
 - [x] Navigationsgerüst (expo-router) – Tabs; werden in Phase 1 durch das Seitenmenü ersetzt (§13.1)
 - [x] Supabase: Migrationen, RLS, Trigger, Storage-Bucket, `ping()` (lokal in PGlite getestet; Einspielen: INSTALL 3.2)
 - [x] zod-Modelle + Drizzle-Schema + Schema-Parität-Test
-- [ ] Login per E-Mail-OTP (6-stelliger Code) – Code fertig + getestet, echter Login braucht Supabase-Projekt
+- [x] Login per E-Mail-OTP (6-stelliger Code)
 - [x] Entitlement-Plugin + CI-Prüfung
-- [ ] CI (Tests), iOS-Build-Workflow (Dev-Client), Keepalive, Backup, Web-Deploy – Workflows fertig, erster Lauf nach Push + Secrets
-- [ ] PWA-Grundgerüst (Manifest, Service Worker) + Deploy auf Cloudflare Pages – Grundgerüst fertig, Deploy braucht Cloudflare-Account
+- [x] CI (Tests), iOS-Build-Workflow (Dev-Client), Keepalive, Backup, Web-Deploy
+- [x] PWA-Grundgerüst (Manifest, Service Worker) + Deploy auf Cloudflare Pages
 - [x] `docs/INSTALL.md`
-- [ ] **Abnahme:** Dev-Client läuft per Sideload auf dem iPhone, Login per Code klappt, Web-Version erreichbar und in Edge installierbar
+- [x] **Abnahme (08.12.2026):** Dev-Client läuft per Sideload auf dem iPhone, Login per Code klappt, Web-Version erreichbar und in Edge installierbar
 
 ## Phase 1 – Kalender-Kern & Sync
 
