@@ -281,3 +281,30 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
   Änderung (`onDataChange` mit Herkunft `local`), Netz zurück (`NetInfo`; `isInternetReachable === null` zählt als online).
   Backoff 5 s · 2ⁿ, max. 5 min; nach einem Fehler wartet der nächste Lauf den Backoff ab, auch wenn neue Änderungen kommen.
 - Web: keine Engine (`useSyncEngine.ts` ist leer); die PWA schreibt direkt in Supabase.
+
+### iCloud über EventKit (Phase 1, PROMPT.md §7.2)
+
+- `expo-calendar` 58 liefert kein `calendarItemExternalIdentifier`, kein `occurrenceDate`, keine Änderungsmeldung und kein
+  dokumentiertes Bearbeiten einzelner Vorkommen → lokales Expo-Modul **`modules/calendar-ext`** (Swift). Berechtigung
+  (`requestCalendarPermissions`) und Kalenderliste (`getCalendars(EntityTypes.EVENT)`) kommen weiter aus `expo-calendar`.
+  - Aufbau (Podspec, `expo-module.config.json`, `Exception`/`GenericException`, `OnStartObserving(event)`,
+    `.runOnQueue(...)`, `EKRecurrenceRule`-Konstruktion) nach dem installierten `expo-calendar` 58 / `expo-modules-core`
+    übernommen, weil die Expo-Doku keine Vorlage zeigt. Autolinking geprüft mit `npx expo-modules-autolinking resolve
+    --platform apple`. Links: https://docs.expo.dev/modules/module-api/ , https://docs.expo.dev/modules/get-started/
+  - EventKit (Apple-Doku): `calendarItemExternalIdentifier` ist für alle Vorkommen einer Serie gleich und kann in mehreren
+    Kalendern doppelt vorkommen → Auswahl über die Kalender-ID. `occurrenceDate` bleibt beim Verschieben eines Vorkommens
+    gleich → stabiler `external_key`. `calendarItems(withExternalIdentifier:)` liefert erste Vorkommen;
+    `predicateForEvents` max. 4 Jahre. Änderungen: `EKEventStoreChanged`. Alle Aufrufe auf einer seriellen Queue.
+    Link: https://developer.apple.com/documentation/eventkit/ekcalendaritem/calendaritemexternalidentifier
+  - „Alle“ bei Serien: EventKit kennt nur `.thisEvent`/`.futureEvents` → Änderung am ersten Vorkommen mit `.futureEvents`,
+    Zeitverschiebung des gewählten Vorkommens wird übertragen.
+- Kalender ohne Zuordnung werden angezeigt (ohne Bereich), bis sie in den Einstellungen ausgeblendet werden. Ein Schreibziel
+  pro Bereich; ausgeblendet oder ohne Bereich → kein Schreibziel.
+- Overlay pro Vorkommen (`external_key`), Bereich dort nur als Abweichung von der Kalender-Zuordnung („Wie Kalender“).
+  Erinnerungen an iCloud-Terminen hängen an der externen ID (`target_type 'external_event'`) und gelten wie bei App-Terminen
+  für alle Vorkommen.
+- Rückgängig bei iCloud-Terminen: nur Einzeländerungen (EventKit-Werte werden zurückgeschrieben); Serienänderungen
+  („folgende“/„alle“) lassen sich nicht verlässlich zurückdrehen → keine Rückgängig-Leiste.
+- Mirror: bei jedem Sync −30/+180 Tage (Berliner Tage), nur geänderte Zeilen werden geschrieben, verschwundene
+  soft-deleted. Fehler beim Mirror stoppen den Sync der App-Daten nicht.
+- iPhone liest iCloud-Termine direkt aus EventKit (`useExternalItems.native.ts`), der PC aus dem Mirror (schreibgeschützt).

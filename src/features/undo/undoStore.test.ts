@@ -36,4 +36,16 @@ describe('undo store', () => {
     expect(useUndoStore.getState().stack).toHaveLength(0);
     expect(useUndoStore.getState().visible).toBeNull();
   });
+
+  it('runs an external revert (e.g. EventKit) before undoing the app rows', async () => {
+    const { ctx } = testContext();
+    const calls: string[] = [];
+    useUndoStore.getState().push('iCloud-Termin geändert', { entries: [] }, async () => {
+      calls.push('revert');
+    });
+    expect(useUndoStore.getState().stack).toHaveLength(1);
+    await useUndoStore.getState().undo(ctx);
+    expect(calls).toEqual(['revert']);
+    expect(useUndoStore.getState().stack).toHaveLength(0);
+  });
 });

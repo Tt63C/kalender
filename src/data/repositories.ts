@@ -1,6 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 
 import { createAreaRepository } from '@/features/areas/repository';
+import { createIcalRepository } from '@/features/ical/repository';
 import { createEventRepository } from '@/features/calendar/eventsRepository';
 import { createInboxRepository } from '@/features/inbox/repository';
 import { createReminderRepository } from '@/features/reminders/repository';
@@ -17,6 +18,7 @@ export function createRepositories(ctx: RepoContext) {
     reminders: createReminderRepository(ctx),
     inbox: createInboxRepository(ctx),
     settings: createSettingsRepository(ctx),
+    ical: createIcalRepository(ctx),
   };
 }
 

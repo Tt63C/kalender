@@ -1,17 +1,19 @@
 /**
- * Create / edit an app event (PROMPT.md §7.2, §7.3, §13.12). Recurring events ask for the scope
- * ("Nur dieser / dieser und folgende / alle") when saving or deleting. Every change can be undone.
+ * Create / edit an event (PROMPT.md §7.2, §7.3, §13.12). The form saves through a FormTarget: app
+ * events, or on the iPhone iCloud events (ExternalEventScreen.native.tsx). Recurring events ask for
+ * the scope ("Nur dieser / dieser und folgende / alle") when saving or deleting.
  */
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { useRepos } from '@/data/context';
-import { mergeChanges, type ChangeSet } from '@/data/rows';
 import { useData } from '@/data/useData';
 import { matchesMode } from '@/features/areas/mode';
 import { useModeStore } from '@/features/areas/modeStore';
 import type { Area } from '@/features/areas/repository';
+import { eventKitAvailable } from '@/features/ical/eventKit';
+import { createInIcloud } from '@/features/ical/icloudTarget';
 import { REMINDER_PRESETS, reminderLabel } from '@/features/reminders/repository';
 import { useUndoStore } from '@/features/undo/undoStore';
 import { TRAVEL_MODES } from '@/shared/models/enums';
@@ -29,7 +31,6 @@ import { isoWeekday, type Day } from '@/shared/utils/wallTime';
 
 import {
   eventToForm,
-  formToInput,
   newEventForm,
   nextFullHour,
   withStart,
@@ -37,6 +38,7 @@ import {
   type TravelMode,
 } from '../eventForm';
 import { EDIT_SCOPE_LABELS, EDIT_SCOPES, type AppEvent, type EditScope } from '../eventsRepository';
+import { appEventTarget, FormError, newEventTarget, type FormTarget, type SaveResult } from '../formTargets';
 import {
   describeRule,
   expandEvent,
@@ -273,74 +275,40 @@ function RecurrenceEditor({
 type EventFormProps = {
   initial: EventFormState;
   areas: Area[];
-  existing: { event: AppEvent; originalStart: string } | null;
-  inboxId: string | null;
+  target: FormTarget;
+  isNew: boolean;
 };
 
-function EventForm({ initial, areas, existing, inboxId }: EventFormProps) {
-  const repos = useRepos();
+export function EventForm({ initial, areas, target, isNew }: EventFormProps) {
   const pushUndo = useUndoStore((s) => s.push);
   const [form, setForm] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState<'save' | 'delete' | null>(null);
   const [customReminder, setCustomReminder] = useState('');
-  const recurring = existing !== null && existing.event.rrule !== null;
 
   const update = (patch: Partial<EventFormState>) => {
     setForm((f) => ({ ...f, ...patch }));
     setError(null);
   };
 
-  async function persist(scope: EditScope) {
-    const result = formToInput(form);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
+  async function run(action: () => Promise<SaveResult>, failure: string) {
     setBusy(true);
     try {
-      let changes: ChangeSet;
-      let reminderTarget: string;
-      if (existing === null) {
-        const created = await repos.events.create(result.input);
-        changes = created.changes;
-        reminderTarget = created.id;
-        if (inboxId !== null) changes = mergeChanges(changes, await repos.inbox.markProcessed(inboxId));
-      } else {
-        changes = await repos.events.update(
-          { eventId: existing.event.id, originalStart: existing.originalStart },
-          result.input,
-          scope,
-        );
-        // 'this' / 'following' create a new event: reminders belong to it.
-        const createdEvent = changes.entries.find((e) => e.table === 'events' && e.before === null);
-        reminderTarget = createdEvent?.id ?? existing.event.id;
-      }
-      changes = mergeChanges(changes, await repos.reminders.setFor('event', reminderTarget, form.reminders));
-      pushUndo(existing === null ? 'Termin angelegt' : 'Termin geändert', changes);
+      const result = await action();
+      if (result.undoable) pushUndo(result.label, result.changes, result.revert);
       router.back();
     } catch (e) {
-      setError(`Speichern hat nicht geklappt: ${e instanceof Error ? e.message : String(e)}`);
+      setError(
+        e instanceof FormError ? e.message : `${failure}: ${e instanceof Error ? e.message : String(e)}`,
+      );
       setBusy(false);
     }
   }
 
-  async function remove(scope: EditScope) {
-    if (existing === null) return;
-    setBusy(true);
-    try {
-      const changes = await repos.events.remove(
-        { eventId: existing.event.id, originalStart: existing.originalStart },
-        scope,
-      );
-      pushUndo('Termin gelöscht', changes);
-      router.back();
-    } catch (e) {
-      setError(`Löschen hat nicht geklappt: ${e instanceof Error ? e.message : String(e)}`);
-      setBusy(false);
-    }
-  }
+  const persist = (scope: EditScope) =>
+    void run(() => target.save(form, scope), 'Speichern hat nicht geklappt');
+  const remove = target.remove;
 
   const toggleReminder = (minutes: number) =>
     update({
@@ -356,13 +324,20 @@ function EventForm({ initial, areas, existing, inboxId }: EventFormProps) {
         label="Titel"
         value={form.title}
         onChangeText={(title) => update({ title })}
-        autoFocus={existing === null && initial.title === ''}
+        autoFocus={isNew && initial.title === ''}
         placeholder="z. B. Dreh Offenbach"
         maxLength={500}
       />
 
       <Card title="Bereich">
         <ChipRow>
+          {target.areaOptional && (
+            <Chip
+              label="Wie Kalender"
+              selected={form.areaId === null}
+              onPress={() => update({ areaId: null })}
+            />
+          )}
           {areas.map((area) => (
             <Chip
               key={area.id}
@@ -398,11 +373,22 @@ function EventForm({ initial, areas, existing, inboxId }: EventFormProps) {
         />
       </Card>
 
-      <RecurrenceEditor
-        value={form.recurrence}
-        startDay={form.startDay}
-        onChange={(recurrence) => update({ recurrence })}
-      />
+      {target.recurrenceEditable ? (
+        <RecurrenceEditor
+          value={form.recurrence}
+          startDay={form.startDay}
+          onChange={(recurrence) => update({ recurrence })}
+        />
+      ) : (
+        target.recurring && (
+          <Card title="Wiederholung">
+            <AppText muted>
+              {form.recurrence !== null ? `${describeRule(form.recurrence, form.startDay)}. ` : ''}
+              Die Regel änderst du in Apple Kalender.
+            </AppText>
+          </Card>
+        )
+      )}
 
       <Card title="Ort und Notizen">
         <TextField
@@ -507,14 +493,18 @@ function EventForm({ initial, areas, existing, inboxId }: EventFormProps) {
       <Button
         label="Speichern"
         loading={busy}
-        onPress={() => (recurring ? setDialog('save') : void persist('all'))}
+        onPress={() => (target.recurring ? setDialog('save') : persist('all'))}
       />
-      {existing !== null && (
+      {remove !== null && (
         <Button
           label="Löschen"
           variant="danger"
           disabled={busy}
-          onPress={() => (recurring ? setDialog('delete') : void remove('all'))}
+          onPress={() =>
+            target.recurring
+              ? setDialog('delete')
+              : void run(() => remove('all'), 'Löschen hat nicht geklappt')
+          }
         />
       )}
 
@@ -533,8 +523,11 @@ function EventForm({ initial, areas, existing, inboxId }: EventFormProps) {
         onChoose={(scope) => {
           const action = dialog;
           setDialog(null);
-          if (action === 'delete') void remove(scope);
-          else void persist(scope);
+          if (action === 'delete' && remove !== null) {
+            void run(() => remove(scope), 'Löschen hat nicht geklappt');
+          } else if (action === 'save') {
+            persist(scope);
+          }
         }}
       />
     </FormScreen>
@@ -595,14 +588,22 @@ function buildSetup(
 
 /** Builds the form state once: later reloads (e.g. a sync) must not reset what the user typed. */
 function EventFormInit({ data, props }: { data: LoadedData; props: EventFormScreenProps }) {
+  const repos = useRepos();
   const mode = useModeStore((s) => s.mode);
-  const [setup] = useState(() => buildSetup(data, props, mode));
+  const [setup] = useState(() => {
+    const built = buildSetup(data, props, mode);
+    const target =
+      built.existing === null
+        ? newEventTarget(repos, props.inboxId ?? null, eventKitAvailable ? createInIcloud(repos) : null)
+        : appEventTarget(repos, built.existing.event, built.existing.originalStart);
+    return { ...built, target };
+  });
   return (
     <EventForm
       initial={setup.initial}
       areas={setup.areas}
-      existing={setup.existing}
-      inboxId={props.inboxId ?? null}
+      target={setup.target}
+      isNew={setup.existing === null}
     />
   );
 }

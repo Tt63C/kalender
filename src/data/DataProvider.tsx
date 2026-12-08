@@ -17,7 +17,7 @@ export function DataProvider({ userId, children }: { userId: string; children: R
     });
   }, [repos]);
 
-  useSyncEngine(userId);
+  useSyncEngine(repos);
 
   return <RepositoryContext.Provider value={repos}>{children}</RepositoryContext.Provider>;
 }

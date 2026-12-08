@@ -105,6 +105,40 @@ export function eventToForm(
   };
 }
 
+/** Form for an iCloud event: times from EventKit, travel data from the overlay. */
+export function externalToForm(params: {
+  start: Date;
+  end: Date;
+  allDay: boolean;
+  title: string;
+  location: string | null;
+  notes: string | null;
+  areaId: string | null;
+  travelMode: TravelMode | null;
+  travelMinutes: number | null;
+  prepMinutes: number | null;
+  reminders: number[];
+}): EventFormState {
+  const lastDay = params.allDay ? addDays(dayOf(params.end), -1) : dayOf(params.end);
+  const startDay = dayOf(params.start);
+  return {
+    title: params.title,
+    areaId: params.areaId,
+    allDay: params.allDay,
+    startDay,
+    startTime: timeOf(params.start),
+    endDay: lastDay < startDay ? startDay : lastDay,
+    endTime: timeOf(params.end),
+    recurrence: null,
+    location: params.location ?? '',
+    notes: params.notes ?? '',
+    travelMode: params.travelMode,
+    travelMinutes: params.travelMinutes === null ? '' : String(params.travelMinutes),
+    prepMinutes: params.prepMinutes === null ? '' : String(params.prepMinutes),
+    reminders: params.reminders,
+  };
+}
+
 /** Moving the start keeps the duration (like every calendar app). */
 export function withStart(state: EventFormState, startDay: Day, startTime: string): EventFormState {
   const oldStart = state.allDay ? startOfDay(state.startDay) : instant(state.startDay, state.startTime);
@@ -130,11 +164,13 @@ function optionalMinutes(value: string, label: string): number | null | string {
   return Number(trimmed);
 }
 
+export type EventFields = Omit<EventInput, 'area_id'>;
+export type FieldsResult = { ok: true; fields: EventFields } | { ok: false; error: string };
 export type FormResult = { ok: true; input: EventInput } | { ok: false; error: string };
 
-export function formToInput(state: EventFormState): FormResult {
+/** Validates everything except the area (iCloud events may keep the area of their calendar). */
+export function formToFields(state: EventFormState): FieldsResult {
   if (state.title.trim() === '') return { ok: false, error: 'Bitte gib einen Titel ein.' };
-  if (state.areaId === null) return { ok: false, error: 'Bitte wähle einen Bereich.' };
 
   let start: Date | null;
   let end: Date | null;
@@ -173,8 +209,7 @@ export function formToInput(state: EventFormState): FormResult {
   const notes = state.notes.trim();
   return {
     ok: true,
-    input: {
-      area_id: state.areaId,
+    fields: {
       title: state.title.trim(),
       start_at: start.toISOString(),
       end_at: end.toISOString(),
@@ -187,6 +222,13 @@ export function formToInput(state: EventFormState): FormResult {
       prep_minutes: prep,
     },
   };
+}
+
+export function formToInput(state: EventFormState): FormResult {
+  const result = formToFields(state);
+  if (!result.ok) return result;
+  if (state.areaId === null) return { ok: false, error: 'Bitte wähle einen Bereich.' };
+  return { ok: true, input: { area_id: state.areaId, ...result.fields } };
 }
 
 /** Start time for "new event" without a tapped slot: next full hour. */
