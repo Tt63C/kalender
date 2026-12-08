@@ -1,4 +1,12 @@
-import { areaSchema, eventSchema, habitSchema, noteSchema, settingSchema } from './tables';
+import {
+  areaSchema,
+  eventSchema,
+  habitSchema,
+  inboxItemSchema,
+  noteSchema,
+  settingSchema,
+  trashExternalSchema,
+} from './tables';
 
 const base = {
   id: '3f0e8a52-6b8e-4f43-9a3a-6f2a9a0c1d11',
@@ -41,6 +49,7 @@ const event = {
   wrap_at: null,
   shoot_day_no: 1,
   shoot_day_total: 3,
+  travel_mode: 'car',
   pending_ical_export: false,
 };
 
@@ -99,5 +108,19 @@ describe('zod models', () => {
 
   it('accepts arbitrary JSON as setting value', () => {
     expect(settingSchema.safeParse({ ...base, key: 'mode', value: { filter: 'work' } }).success).toBe(true);
+  });
+
+  it('validates inbox items and trash snapshots', () => {
+    const inbox = { ...base, text: 'Idee', source: 'app', area_id: null, processed_at: null };
+    expect(inboxItemSchema.safeParse(inbox).success).toBe(true);
+    expect(inboxItemSchema.safeParse({ ...inbox, text: '' }).success).toBe(false);
+    expect(inboxItemSchema.safeParse({ ...inbox, source: 'mail' }).success).toBe(false);
+    expect(trashExternalSchema.safeParse({ ...base, snapshot: { title: 'Dreh' } }).success).toBe(true);
+    expect(trashExternalSchema.safeParse({ ...base, snapshot: [1] }).success).toBe(false);
+  });
+
+  it('rejects unknown travel modes', () => {
+    expect(eventSchema.safeParse({ ...event, travel_mode: 'plane' }).success).toBe(false);
+    expect(eventSchema.safeParse({ ...event, travel_mode: null }).success).toBe(true);
   });
 });

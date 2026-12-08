@@ -26,6 +26,7 @@ const EXPECTED_TABLES = [
   'external_event_mirror',
   'habit_logs',
   'habits',
+  'inbox_items',
   'list_items',
   'lists',
   'notes',
@@ -33,6 +34,7 @@ const EXPECTED_TABLES = [
   'people',
   'reminders',
   'settings',
+  'trash_external',
   'wardrobe_items',
 ];
 
@@ -315,5 +317,60 @@ describe('ping', () => {
   it('is callable without login', async () => {
     const { rows } = await asAnon(() => db.query(`select public.ping() as result`));
     assert.equal(rows[0].result, 'pong');
+  });
+});
+
+describe('phase 1 migration', () => {
+  it('adds travel_mode to events and external_event_meta and checks its values', async () => {
+    const areaId = newId();
+    await asUser(USER_A, () => insertArea(areaId));
+    const insertEvent = (mode) =>
+      asUser(USER_A, () =>
+        db.query(
+          `insert into public.events (id, area_id, title, start_at, end_at, travel_mode)
+           values ($1, $2, 'Dreh', '2026-12-08T06:00:00Z', '2026-12-08T16:00:00Z', $3)`,
+          [newId(), areaId, mode],
+        ),
+      );
+    await insertEvent('transit');
+    await insertEvent(null);
+    await assert.rejects(insertEvent('plane'), /check constraint/);
+    await assert.rejects(
+      asUser(USER_A, () =>
+        db.query(
+          `insert into public.external_event_meta (id, external_key, travel_mode) values ($1, 'k', 'boat')`,
+          [newId()],
+        ),
+      ),
+      /check constraint/,
+    );
+  });
+
+  it('stores inbox items with defaults and rejects empty text', async () => {
+    const id = newId();
+    await asUser(USER_A, () =>
+      db.query(`insert into public.inbox_items (id, text) values ($1, 'Idee')`, [id]),
+    );
+    const { rows } = await db.query(
+      `select source, area_id, processed_at from public.inbox_items where id = $1`,
+      [id],
+    );
+    assert.deepEqual(rows[0], { source: 'app', area_id: null, processed_at: null });
+    await assert.rejects(
+      asUser(USER_A, () => db.query(`insert into public.inbox_items (id, text) values ($1, '')`, [newId()])),
+      /check constraint/,
+    );
+  });
+
+  it('accepts only JSON objects as trash snapshots', async () => {
+    await asUser(USER_A, () =>
+      db.query(`insert into public.trash_external (id, snapshot) values ($1, '{"title":"Dreh"}')`, [newId()]),
+    );
+    await assert.rejects(
+      asUser(USER_A, () =>
+        db.query(`insert into public.trash_external (id, snapshot) values ($1, '[1]')`, [newId()]),
+      ),
+      /check constraint/,
+    );
   });
 });

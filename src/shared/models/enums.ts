@@ -17,3 +17,5 @@ export const HABIT_LOG_STATUSES = ['done', 'skipped', 'freeze'] as const;
 export const WARDROBE_CATEGORIES = ['top', 'bottom', 'outer', 'shoes', 'accessory', 'onepiece'] as const;
 export const OUTFIT_SOURCES = ['rule', 'ai', 'manual'] as const;
 export const BRIEFING_KINDS = ['morning', 'evening'] as const;
+export const TRAVEL_MODES = ['car', 'transit', 'bike', 'walk'] as const;
+export const INBOX_SOURCES = ['app', 'shortcut', 'web'] as const;

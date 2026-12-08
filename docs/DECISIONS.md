@@ -184,3 +184,15 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
   Umbau auf Magic Link (Deep Links in App und PWA, schlechtere Bedienung).
 - Das App-Passwort liegt nur in Supabase. Supabase-Grenze mit eigenem SMTP: 30 Mails/Stunde, 1 Code pro 60 s.
 - Links: https://supabase.com/docs/guides/auth/auth-smtp · https://supabase.com/docs/guides/auth/auth-email-passwordless
+
+## 2026-12-08 – Phase 1
+
+### Datenmodell Phase 1 (`20261208120000_phase1.sql`, Drizzle `0001_phase1`)
+
+- `travel_mode` (`car|transit|bike|walk`, null = Standard aus den Einstellungen) in `events` und `external_event_meta`.
+- `inbox_items`: zusätzlich zu §13.2 eine Spalte **`area_id` (null)**, weil „Wischen nach rechts → Bereich zuweisen“
+  den Bereich am Eintrag speichern muss, bevor er umgewandelt wird.
+- `trash_external.snapshot jsonb` (nur Objekte). Ein Eintrag ist „im Papierkorb“, solange `deleted_at` null ist;
+  Wiederherstellen oder endgültiges Löschen setzt `deleted_at`. Bereinigung nach 30 Tagen wie bei allen Tabellen.
+- Lokal-only-Tabelle `sync_state` (Cursor je Tabelle als Keyset `cursor_server_updated_at` + `cursor_id`, beide als Text).
+- Der Paritätstest liest jetzt auch `alter table … add column` aus späteren Migrationen.

@@ -18,12 +18,14 @@ import {
   FILM_STATUSES,
   HABIT_LOG_STATUSES,
   HABIT_SCHEDULE_TYPES,
+  INBOX_SOURCES,
   LIST_KINDS,
   NOTE_TARGET_TYPES,
   OCCASIONS,
   OUTFIT_SOURCES,
   REMINDER_KINDS,
   STREAK_MODES,
+  TRAVEL_MODES,
   WARDROBE_CATEGORIES,
 } from '../shared/models/enums'; // relative: drizzle-kit does not resolve the "@/" alias
 
@@ -59,6 +61,7 @@ function filmColumns() {
     wrap_at: text('wrap_at'),
     shoot_day_no: integer('shoot_day_no'),
     shoot_day_total: integer('shoot_day_total'),
+    travel_mode: text('travel_mode', { enum: TRAVEL_MODES }),
   };
 }
 
@@ -339,6 +342,27 @@ export const settings = sqliteTable(
   (t) => [uniqueIndex('settings_key_idx').on(t.user_id, t.key), index('settings_dirty_idx').on(t._dirty)],
 );
 
+export const inbox_items = sqliteTable(
+  'inbox_items',
+  {
+    ...syncedColumns(),
+    text: text('text').notNull(),
+    source: text('source', { enum: INBOX_SOURCES }).notNull().default('app'),
+    area_id: text('area_id'),
+    processed_at: text('processed_at'),
+  },
+  (t) => [index('inbox_items_dirty_idx').on(t._dirty)],
+);
+
+export const trash_external = sqliteTable(
+  'trash_external',
+  {
+    ...syncedColumns(),
+    snapshot: text('snapshot', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+  },
+  (t) => [index('trash_external_dirty_idx').on(t._dirty)],
+);
+
 /** All synced tables, keyed by table name (same keys as tableSchemas in src/shared/models). */
 export const syncedTables = {
   areas,
@@ -360,4 +384,21 @@ export const syncedTables = {
   outfit_logs,
   briefings,
   settings,
+  inbox_items,
+  trash_external,
 } as const;
+
+// ---------------------------------------------------------------------------
+// Local-only tables (never pushed to Supabase)
+// ---------------------------------------------------------------------------
+
+/**
+ * Pull cursor per synced table: keyset (server_updated_at, id) of the last pulled row.
+ * server_updated_at is kept as the exact server string (microseconds, see docs/DECISIONS.md).
+ */
+export const sync_state = sqliteTable('sync_state', {
+  table_name: text('table_name').primaryKey(),
+  cursor_server_updated_at: text('cursor_server_updated_at'),
+  cursor_id: text('cursor_id'),
+  last_pulled_at: text('last_pulled_at'),
+});

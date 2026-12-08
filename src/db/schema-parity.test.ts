@@ -40,6 +40,16 @@ function parseServerTables(): Map<string, SqlColumn[]> {
     }
     tables.set(name, columns);
   }
+
+  // Later migrations add columns with `alter table public.x\n  add column y ...;`
+  const alterRe = /alter table public\.(\w+)\s+add column (\w+)([^;]*);/g;
+  for (const match of sql.matchAll(alterRe)) {
+    const [, name, column, rest] = match;
+    if (name === undefined || column === undefined) continue;
+    const columns = tables.get(name);
+    if (columns === undefined) throw new Error(`alter table on unknown table ${name}`);
+    columns.push({ name: column, notNull: /\bnot null\b/.test(rest ?? '') });
+  }
   return tables;
 }
 

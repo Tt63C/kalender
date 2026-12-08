@@ -24,7 +24,7 @@ async function migratedDatabase() {
 }
 
 describe('local SQLite migrations', () => {
-  it('apply cleanly and create all 19 synced tables', async () => {
+  it('apply cleanly and create all 21 synced tables plus sync_state', async () => {
     const db = await migratedDatabase();
     const tables = db
       .prepare(
@@ -32,7 +32,10 @@ describe('local SQLite migrations', () => {
       )
       .all()
       .map((r) => r.name);
-    assert.equal(tables.length, 19);
+    assert.equal(tables.length, 22);
+    assert.ok(tables.includes('sync_state'));
+    assert.ok(tables.includes('inbox_items'));
+    assert.ok(tables.includes('trash_external'));
     assert.ok(tables.includes('events'));
   });
 

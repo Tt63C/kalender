@@ -13,12 +13,14 @@ import {
   FILM_STATUSES,
   HABIT_LOG_STATUSES,
   HABIT_SCHEDULE_TYPES,
+  INBOX_SOURCES,
   LIST_KINDS,
   NOTE_TARGET_TYPES,
   OCCASIONS,
   OUTFIT_SOURCES,
   REMINDER_KINDS,
   STREAK_MODES,
+  TRAVEL_MODES,
   WARDROBE_CATEGORIES,
 } from './enums';
 
@@ -51,6 +53,7 @@ const filmFields = {
   wrap_at: timestamp.nullable(),
   shoot_day_no: z.int().min(1).nullable(),
   shoot_day_total: z.int().min(1).nullable(),
+  travel_mode: z.enum(TRAVEL_MODES).nullable(),
 };
 
 export const areaSchema = z.strictObject({
@@ -243,6 +246,20 @@ export const settingSchema = z.strictObject({
   value: z.union([z.string(), z.number(), z.boolean(), z.array(z.json()), z.record(z.string(), z.json())]),
 });
 
+export const inboxItemSchema = z.strictObject({
+  ...syncedColumns,
+  text: z.string().min(1).max(2000),
+  source: z.enum(INBOX_SOURCES),
+  area_id: z.uuid().nullable(),
+  processed_at: timestamp.nullable(),
+});
+
+/** Snapshot of a deleted iCloud event (PROMPT.md §13.6); shape defined in src/features/trash. */
+export const trashExternalSchema = z.strictObject({
+  ...syncedColumns,
+  snapshot: z.record(z.string(), z.json()),
+});
+
 /** Every synced table with its zod model, keyed by the Postgres table name. */
 export const tableSchemas = {
   areas: areaSchema,
@@ -264,6 +281,8 @@ export const tableSchemas = {
   outfit_logs: outfitLogSchema,
   briefings: briefingSchema,
   settings: settingSchema,
+  inbox_items: inboxItemSchema,
+  trash_external: trashExternalSchema,
 } as const;
 
 export type TableName = keyof typeof tableSchemas;
@@ -288,3 +307,5 @@ export type WardrobeItem = z.infer<typeof wardrobeItemSchema>;
 export type OutfitLog = z.infer<typeof outfitLogSchema>;
 export type Briefing = z.infer<typeof briefingSchema>;
 export type Setting = z.infer<typeof settingSchema>;
+export type InboxItem = z.infer<typeof inboxItemSchema>;
+export type TrashExternal = z.infer<typeof trashExternalSchema>;
