@@ -314,3 +314,20 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
 - Auf Wunsch des Nutzers (08.12.2026) erweitert: PROMPT.md §7.1 nennt eine 12er-Palette, jetzt 24 Farben.
   Jede Farbe hat ≥ 4,5:1 Kontrast auf `colors.surface`, und je zwei Farben unterscheiden sich um ΔE (CIE76) ≥ 12
   (`theme.test.ts`). Bestehende Bereiche behalten ihre Farbe (gespeichert als Hex-Wert).
+
+### Lokale Erinnerungen (Phase 1, PROMPT.md §7.3)
+
+- `expo-notifications ~58.1.11`, nur lokal (`enableRemoteNotifications: false`). APIs aus den installierten Typen geprüft:
+  `setNotificationHandler` (`shouldShowBanner`/`shouldShowList`), `scheduleNotificationAsync` mit
+  `SchedulableTriggerInputTypes.DATE`, `getAllScheduledNotificationsAsync`, `addNotificationResponseReceivedListener`,
+  `getLastNotificationResponse`. Link: https://docs.expo.dev/versions/v58.0.0/sdk/notifications/
+- Planer (`reminders/planner.ts`, rein, getestet): Termine der nächsten 60 Tage, Erinnerungen in der Zukunft, abgesagte
+  Drehs ausgenommen, sortiert nach Zeitpunkt, **max. 50** (64 iOS-Limit − 14 Reserve für Smart-Wake-Fallback, Check-in,
+  Morgen/Abend aus späteren Phasen, die laut §7.3 Vorrang haben).
+- Abgleich statt Neuaufbau: Kennung `event|<item-key>|<offset>`, Inhalt + Zeitpunkt als Signatur in `data` → nur
+  Geänderte werden gelöscht/neu geplant; fremde Mitteilungen (spätere Phasen) bleiben unberührt.
+- Neu planen: App-Start, Vordergrund, jede Änderung an Terminen/Erinnerungen/Overlay/Zuordnung (auch durch den Sync),
+  EventKit-Änderung; 1 s Debounce, Läufe nacheinander.
+- Berechtigung wird erst gefragt, wenn es etwas zu erinnern gibt; Status und Button in den Einstellungen.
+- Tippen öffnet per `data.url` den Termin (`/event/<id>?start=` bzw. `/external/<key>`), auch beim Kaltstart.
+- Web: keine Mitteilungen (PWA), Hinweis in den Einstellungen.

@@ -2,11 +2,13 @@ import { Stack } from 'expo-router';
 
 import { DataProvider } from '@/data/DataProvider';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useNotificationRouting } from '@/features/reminders/useReminderScheduler';
 import { UndoBar } from '@/features/undo/UndoBar';
 import { colors } from '@/shared/theme';
 
 export default function AppLayout() {
   const { session } = useAuth();
+  useNotificationRouting();
   // The root layout only renders this group when signed in (Stack.Protected).
   if (session === null) return null;
 

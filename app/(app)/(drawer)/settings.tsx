@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { CalendarMappingCard } from '@/features/ical/CalendarMappingCard';
 import { MainScreen } from '@/features/navigation/MainScreen';
+import { NotificationCard } from '@/features/reminders/NotificationCard';
 import { SyncCard } from '@/features/sync/SyncStatus';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
@@ -40,6 +41,7 @@ export default function SettingsScreen() {
         {error !== null && <AppText variant="small">{error}</AppText>}
       </Card>
       <CalendarMappingCard />
+      <NotificationCard />
       <SyncCard />
       <Card title="App">
         <InfoRow label="Version" value={Constants.expoConfig?.version ?? '–'} />
