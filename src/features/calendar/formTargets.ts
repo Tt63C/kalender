@@ -51,15 +51,17 @@ export function newEventTarget(
     async save(form) {
       const result = formToInput(form);
       if (!result.ok) throw new FormError(result.error);
-      const target = createInIcloud === null ? null : await repos.ical.writeTarget(result.input.area_id);
+      const target = await repos.ical.writeTarget(result.input.area_id);
       let saved: SaveResult;
       if (target !== null && createInIcloud !== null) {
         saved = await createInIcloud(form, target.ical_calendar_id);
       } else {
-        const created = await repos.events.create(result.input);
+        // Without EventKit (PC) the iPhone forwards it to iCloud after the next sync (ical/forward.ts).
+        const forward = target !== null && createInIcloud === null;
+        const created = await repos.events.create({ ...result.input, pending_ical_export: forward });
         const reminders = await repos.reminders.setFor('event', created.id, form.reminders);
         saved = {
-          label: 'Termin angelegt',
+          label: forward ? 'Termin angelegt · kommt über das iPhone in iCloud' : 'Termin angelegt',
           changes: mergeChanges(created.changes, reminders),
           revert: null,
           undoable: true,

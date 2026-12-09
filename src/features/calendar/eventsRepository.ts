@@ -46,7 +46,16 @@ export type EventInput = Pick<
   | 'prep_minutes'
 > &
   Partial<
-    Pick<AppEvent, 'film_status' | 'call_at' | 'wrap_at' | 'shoot_day_no' | 'shoot_day_total' | 'template_id'>
+    Pick<
+      AppEvent,
+      | 'film_status'
+      | 'call_at'
+      | 'wrap_at'
+      | 'shoot_day_no'
+      | 'shoot_day_total'
+      | 'template_id'
+      | 'pending_ical_export'
+    >
   >;
 
 const EVENT_DEFAULTS = {

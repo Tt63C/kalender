@@ -639,3 +639,20 @@ Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem 
 - Messung: `tests/node/search-performance.test.mjs` legt 5.000 Einträge in echtem SQLite an (2.000 Termine, 1.000 Notizen,
   500 Personen, 1.000 Listenpunkte, 500 Inbox) und prüft vier Suchen über alle Indizes. Jede braucht unter 150 ms, auf dem
   Entwicklungs-PC einschließlich Anlegen insgesamt rund 130 ms. Auf dem iPhone ist das noch nicht gemessen.
+
+### Weiterleitung PC → iCloud (Schritt 16)
+
+- PC: Ein neuer Termin in einem Bereich mit iCloud-Schreibziel wird in der App gespeichert, mit `pending_ical_export = true`.
+  Die Rückmeldung lautet „Termin angelegt · kommt über das iPhone in iCloud“.
+- iPhone (`src/features/ical/forward.ts`, ausgelöst durch `useIcloudForward.native.ts`): Läuft beim Start, beim Zurückkehren
+  in die App und nach jedem Sync, der Termine oder Kalenderzuordnungen bringt.
+  - Legt den Termin per EventKit im Schreibziel-Kalender an, Serien mit Regel.
+  - Überträgt Overlay (Anfahrt, Vorbereitung, Film-Felder, Vorlage), Benachrichtigungen, Personen, Notizen, Anhänge und
+    Packlisten auf das iCloud-Ereignis.
+  - Löscht zum Schluss den App-Termin (Soft Delete).
+- Idempotent: Gibt es im Kalender schon ein Ereignis mit gleichem Titel und Start, wird es übernommen statt neu angelegt.
+  Ein abgebrochener Lauf erzeugt also keine Dubletten.
+- Der gelöschte App-Termin behält `pending_ical_export = true` als Kennzeichen „weitergeleitet“. Der Papierkorb blendet ihn aus.
+- Ohne Kalenderzugriff wartet der Termin. Hat der Bereich inzwischen kein Schreibziel mehr, bleibt er normal in der App
+  (Kennzeichen wird zurückgesetzt).
+- Getestet mit nachgebautem EventKit (Jest). Der echte EventKit-Lauf ist erst auf dem iPhone prüfbar.

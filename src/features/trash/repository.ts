@@ -123,13 +123,16 @@ export function createTrashRepository(ctx: RepoContext) {
         }),
       ]);
       const items: TrashItem[] = [
-        ...events.map((e) => ({
-          kind: 'event' as const,
-          id: e.id,
-          title: e.title === '' ? 'Termin' : e.title,
-          detail: `Termin · ${formatLongDate(new Date(e.start_at))}${e.rrule !== null ? ' · Serie' : ''}`,
-          deletedAt: e.deleted_at ?? e.updated_at,
-        })),
+        // Forwarded to iCloud (ical/forward.ts) is not "deleted".
+        ...events
+          .filter((e) => !e.pending_ical_export)
+          .map((e) => ({
+            kind: 'event' as const,
+            id: e.id,
+            title: e.title === '' ? 'Termin' : e.title,
+            detail: `Termin · ${formatLongDate(new Date(e.start_at))}${e.rrule !== null ? ' · Serie' : ''}`,
+            deletedAt: e.deleted_at ?? e.updated_at,
+          })),
         ...simple.flat(),
         ...external.flatMap((t) => {
           const snapshot = parseSnapshot(t);

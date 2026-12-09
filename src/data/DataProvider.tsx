@@ -1,6 +1,7 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 
 import { useAttachmentFiles } from '@/features/attachments/useAttachmentFiles';
+import { useIcloudForward } from '@/features/ical/useIcloudForward';
 import { useReminderScheduler } from '@/features/reminders/useReminderScheduler';
 import { useSyncEngine } from '@/features/sync/useSyncEngine';
 import { useTemplateHabits } from '@/features/templates/useTemplateHabits';
@@ -28,6 +29,7 @@ export function DataProvider({ userId, children }: { userId: string; children: R
   useReminderScheduler(repos);
   useAttachmentFiles(repos);
   useTemplateHabits(repos);
+  useIcloudForward(repos);
 
   return <RepositoryContext.Provider value={repos}>{children}</RepositoryContext.Provider>;
 }
