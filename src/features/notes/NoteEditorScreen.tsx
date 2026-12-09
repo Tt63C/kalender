@@ -8,6 +8,7 @@ import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react
 
 import { useRepos } from '@/data/context';
 import { useData } from '@/data/useData';
+import { AttachmentsCard } from '@/features/attachments/AttachmentsCard';
 import { useUndoStore } from '@/features/undo/undoStore';
 import { applyFormat, continueList, type FormatKind, type Selection } from '@/shared/markdown/format';
 import { Markdown } from '@/shared/markdown/Markdown';
@@ -107,6 +108,8 @@ function Editor({
   const [error, setError] = useState<string | null>(null);
 
   const idRef = useRef<string | null>(note?.id ?? null);
+  // Rendered copy of the id: attachments need a saved note.
+  const [savedId, setSavedId] = useState<string | null>(note?.id ?? null);
   const latest = useRef(form);
   const saved = useRef(JSON.stringify(form));
   const chain = useRef(Promise.resolve());
@@ -121,6 +124,7 @@ function Editor({
         if (idRef.current === null) {
           if (current.title.trim() === '' && current.body_md.trim() === '') return;
           idRef.current = (await repos.notes.create(current)).id;
+          setSavedId(idRef.current);
         } else {
           await repos.notes.update(idRef.current, current);
         }
@@ -267,6 +271,7 @@ function Editor({
           </View>
         </Card>
       )}
+      {savedId !== null && <AttachmentsCard owner={{ type: 'note', ref: savedId }} />}
     </FormScreen>
   );
 }

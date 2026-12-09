@@ -12,7 +12,11 @@ jest.mock(
   '@/shared/ui/icons',
   () => new Proxy({}, { get: (_t, name) => (name === '__esModule' ? false : () => null) }),
 );
-jest.mock('./contacts', () => ({ contactsAvailable: false, pickContact: jest.fn(), ContactsDeniedError: Error }));
+jest.mock('./contacts', () => ({
+  contactsAvailable: false,
+  pickContact: jest.fn(),
+  ContactsDeniedError: Error,
+}));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
   Stack: { Screen: () => null },

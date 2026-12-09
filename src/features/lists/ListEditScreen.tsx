@@ -5,6 +5,7 @@ import { ActivityIndicator } from 'react-native';
 
 import { useRepos } from '@/data/context';
 import { useData } from '@/data/useData';
+import { AttachmentsCard } from '@/features/attachments/AttachmentsCard';
 import { useUndoStore } from '@/features/undo/undoStore';
 import { LIST_KINDS } from '@/shared/models/enums';
 import { colors } from '@/shared/theme';
@@ -110,6 +111,7 @@ function ListForm({ list, areaId, title }: { list: List | null; areaId: string; 
           : 'Einfache Aufzählung ohne Haken.'}
       </AppText>
       <Button label="Speichern" loading={saving} onPress={() => void save()} />
+      {list !== null && <AttachmentsCard owner={{ type: 'list', ref: list.id }} />}
       {list !== null && !isTaskList && (
         <Button label="Liste löschen" variant="secondary" onPress={() => void remove()} />
       )}

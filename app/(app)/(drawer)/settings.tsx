@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform } from 'react-native';
 
 import { AreasCard } from '@/features/areas/AreasCard';
+import { StorageCard } from '@/features/attachments/StorageCard';
 import { CheckinSettingsCard } from '@/features/checkin/CheckinSettingsCard';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { ExportCard } from '@/features/export/ExportCard';
@@ -50,6 +51,7 @@ export default function SettingsScreen() {
       <TravelSettingsCard />
       <CheckinSettingsCard />
       <SyncCard />
+      <StorageCard />
       <ExportCard />
       <Card title="App">
         <InfoRow label="Version" value={Constants.expoConfig?.version ?? '–'} />

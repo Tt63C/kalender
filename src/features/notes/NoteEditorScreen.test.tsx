@@ -6,6 +6,8 @@ import { renderWithRepos } from '@/data/testing/renderWithRepos';
 
 import { NoteEditorScreen } from './NoteEditorScreen';
 
+// Attachments have their own test; their native file modules are not loaded here.
+jest.mock('@/features/attachments/AttachmentsCard', () => ({ AttachmentsCard: () => null }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => '00000000-0000-4000-8000-000000000999' }));
 // lucide ships ESM only; the editor logic does not depend on the drawings.
 jest.mock(

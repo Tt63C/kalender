@@ -1,5 +1,6 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 
+import { useAttachmentFiles } from '@/features/attachments/useAttachmentFiles';
 import { useReminderScheduler } from '@/features/reminders/useReminderScheduler';
 import { useSyncEngine } from '@/features/sync/useSyncEngine';
 
@@ -7,7 +8,7 @@ import { RepositoryContext } from './context';
 import { createStore } from './createStore';
 import { appContext, createRepositories } from './repositories';
 
-/** Repositories for the signed-in user (iOS: local SQLite), the sync engine and local notifications. */
+/** Repositories for the signed-in user (iOS: local SQLite), the sync engine, local notifications and attachment files. */
 export function DataProvider({ userId, children }: { userId: string; children: ReactNode }) {
   const repos = useMemo(() => createRepositories(appContext(createStore(userId))), [userId]);
 
@@ -24,6 +25,7 @@ export function DataProvider({ userId, children }: { userId: string; children: R
 
   useSyncEngine(repos);
   useReminderScheduler(repos);
+  useAttachmentFiles(repos);
 
   return <RepositoryContext.Provider value={repos}>{children}</RepositoryContext.Provider>;
 }

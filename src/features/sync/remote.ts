@@ -11,6 +11,31 @@ function quoted(value: string): string {
   return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
+const PURGE_DAYS = 30;
+const REMOVE_BATCH = 100;
+
+/**
+ * Deletes the storage files of attachments that purge_deleted() is about to remove (deleted more than
+ * 30 days ago), so no orphaned files fill the 1 GB. Files first: a failed removal keeps the rows, and the
+ * next daily purge tries again.
+ */
+async function removeExpiredFiles(client: SupabaseClient): Promise<void> {
+  const before = new Date(Date.now() - PURGE_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await client
+    .from('attachments')
+    .select('storage_path')
+    .lt('deleted_at', before)
+    .limit(1000);
+  if (error !== null) throw new SupabaseError('expired attachments', error);
+  const paths = (data as { storage_path: string }[]).map((r) => r.storage_path);
+  for (let i = 0; i < paths.length; i += REMOVE_BATCH) {
+    const { error: removeError } = await client.storage
+      .from('attachments')
+      .remove(paths.slice(i, i + REMOVE_BATCH));
+    if (removeError !== null) throw new Error(`Removing attachment files failed: ${removeError.message}`);
+  }
+}
+
 export function createRemoteSyncStore(client: SupabaseClient): RemoteSyncStore {
   return {
     async upsert(table, rows) {
@@ -39,6 +64,7 @@ export function createRemoteSyncStore(client: SupabaseClient): RemoteSyncStore {
     },
 
     async purgeDeleted() {
+      await removeExpiredFiles(client);
       const { error } = await client.rpc('purge_deleted');
       if (error !== null) throw new SupabaseError('purge_deleted', error);
     },

@@ -544,3 +544,25 @@ Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem 
   10 kommende und vergangene gemeinsame Termine im Fenster ±365 Tage. Am PC sind iCloud-Termine dort nicht sichtbar
   (kein EventKit), App-Termine schon.
 - Gelöschte Personen gehen mit ihren Verknüpfungen in den Papierkorb und kommen mit ihnen zurück.
+
+### Dateianhänge (Schritt 10)
+
+- Auswahl: expo-document-picker ~58 `getDocumentAsync({ copyToCacheDirectory: true })` (ohne iCloud-Plugin, siehe
+  oben), expo-image-picker ~58 `launchImageLibraryAsync`/`launchCameraAsync`. Fotos werden mit expo-image-manipulator ~58
+  (`ImageManipulator.manipulate(uri).resize(...)` → `renderAsync()` → `saveAsync({ compress: 0.8, format: JPEG })`)
+  auf höchstens 1600 px Kantenlänge gebracht. Andere Dateien bleiben unverändert, Obergrenze 50 MB (Supabase-Free-Limit
+  pro Datei). Doku: https://docs.expo.dev/versions/v58.0.0/sdk/imagepicker/,
+  https://docs.expo.dev/versions/v58.0.0/sdk/imagemanipulator/, https://docs.expo.dev/versions/v58.0.0/sdk/document-picker/
+- Speicherort: privater Bucket `attachments`, Pfad `<user_id>/<anhang_id>/<dateiname>` (Storage-RLS prüft den ersten
+  Ordner). Geöffnet wird über signierte Links (1 Stunde).
+- iPhone offline-first (expo-file-system ~58, neue API `File`/`Directory`/`Paths`): Eine neue Datei wird nach
+  `Dokumente/attachments/<id>/` kopiert, die Zeile sofort gespeichert und der Upload nachgeholt, sobald Netz da ist
+  (Warteliste in AsyncStorage). Behalten werden angeheftete Dateien und die von Terminen, die in den nächsten 48 Stunden
+  liegen (iCloud-Termine je Serie). Alles andere wird lokal wieder entfernt. Geöffnete, nicht behaltene Dateien landen im
+  Cache-Ordner. Am PC erscheint ein am iPhone offline angehängter Anhang schon vor dem Upload; Öffnen meldet dann „noch nicht
+  hochgeladen“. Wird ein Anhang vor seinem Upload gelöscht, ist die Datei weg (Wiederherstellen bringt nur den Eintrag).
+- Anzeige: Bilder mit expo-image, PDFs auf dem iPhone mit react-native-webview 14.0.1 (WKWebView, auch lokale Dateien),
+  im Web als iframe. Andere Dateien: iOS Quick Look (`File.preview()` aus expo-file-system ~58), im Web neuer Tab.
+- Speicheranzeige in den Einstellungen: Summe der Anhänge gegen 1 GB, Warnung ab 800 MB, dazu der lokale Platz am iPhone.
+- Endgültiges Löschen: Vor `purge_deleted()` entfernt die tägliche Bereinigung die Dateien der Anhänge, die seit mehr als
+  30 Tagen gelöscht sind (`sync/remote.ts`). Scheitert das, bleiben die Zeilen und der nächste Tag versucht es erneut.

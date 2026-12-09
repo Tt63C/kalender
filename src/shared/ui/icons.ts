@@ -37,6 +37,7 @@ export { default as Contact } from 'lucide-react-native/icons/contact';
 export { default as DatabaseZap } from 'lucide-react-native/icons/database-zap';
 export { default as Download } from 'lucide-react-native/icons/download';
 export { default as Dumbbell } from 'lucide-react-native/icons/dumbbell';
+export { default as FileText } from 'lucide-react-native/icons/file-text';
 export { default as Film } from 'lucide-react-native/icons/film';
 export { default as Flame } from 'lucide-react-native/icons/flame';
 export { default as FolderOpen } from 'lucide-react-native/icons/folder-open';
@@ -45,6 +46,7 @@ export { default as GraduationCap } from 'lucide-react-native/icons/graduation-c
 export { default as GripVertical } from 'lucide-react-native/icons/grip-vertical';
 export { default as Heart } from 'lucide-react-native/icons/heart';
 export { default as House } from 'lucide-react-native/icons/house';
+export { default as Image } from 'lucide-react-native/icons/image';
 export { default as Inbox } from 'lucide-react-native/icons/inbox';
 export { default as LayoutGrid } from 'lucide-react-native/icons/layout-grid';
 export { default as ListTodo } from 'lucide-react-native/icons/list-todo';
@@ -56,9 +58,12 @@ export { default as MessageCircle } from 'lucide-react-native/icons/message-circ
 export { default as Minus } from 'lucide-react-native/icons/minus';
 export { default as Music } from 'lucide-react-native/icons/music';
 export { default as Palette } from 'lucide-react-native/icons/palette';
+export { default as Paperclip } from 'lucide-react-native/icons/paperclip';
 export { default as Pause } from 'lucide-react-native/icons/pause';
 export { default as Pencil } from 'lucide-react-native/icons/pencil';
 export { default as Phone } from 'lucide-react-native/icons/phone';
+export { default as Pin } from 'lucide-react-native/icons/pin';
+export { default as PinOff } from 'lucide-react-native/icons/pin-off';
 export { default as Plane } from 'lucide-react-native/icons/plane';
 export { default as Play } from 'lucide-react-native/icons/play';
 export { default as Plus } from 'lucide-react-native/icons/plus';

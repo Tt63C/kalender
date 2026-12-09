@@ -37,6 +37,7 @@ const SIMPLE_KINDS = {
     title: (r: Row<'people'>) => r.name,
     children: { table: 'event_people', fk: 'person_id' },
   },
+  attachment: { table: 'attachments', label: 'Anhang', title: (r: Row<'attachments'>) => r.file_name },
   list_item: {
     table: 'list_items',
     label: 'Listenpunkt',

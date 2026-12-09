@@ -15,6 +15,7 @@ import type { Area } from '@/features/areas/repository';
 import { eventKitAvailable } from '@/features/ical/eventKit';
 import { createInIcloud } from '@/features/ical/icloudTarget';
 import { REMINDER_PRESETS, reminderLabel } from '@/features/reminders/repository';
+import { AttachmentsCard } from '@/features/attachments/AttachmentsCard';
 import { LinkedNotes } from '@/features/notes/LinkedNotes';
 import { LinkedPeople } from '@/features/people/LinkedPeople';
 import type { NoteTarget } from '@/features/notes/repository';
@@ -502,6 +503,9 @@ export function EventForm({ initial, areas, target, isNew, notesTarget }: EventF
         <LinkedPeople target={{ type: notesTarget.type, ref: notesTarget.ref }} />
       )}
       {notesTarget !== undefined && !isNew && <LinkedNotes target={notesTarget} areaId={form.areaId} />}
+      {notesTarget !== undefined && !isNew && notesTarget.type !== 'person' && (
+        <AttachmentsCard owner={{ type: notesTarget.type, ref: notesTarget.ref }} />
+      )}
 
       {error !== null && (
         <AppText style={styles.error} accessibilityLiveRegion="polite">

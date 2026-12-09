@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useRepos } from '@/data/context';
 import { useData } from '@/data/useData';
+import { AttachmentsCard } from '@/features/attachments/AttachmentsCard';
 import { colors, space } from '@/shared/theme';
 import { Button } from '@/shared/ui/Button';
 import { useNow } from '@/shared/utils/useNow';
@@ -25,6 +26,7 @@ export function AreaNotes({ areaId }: { areaId: string }) {
         variant="secondary"
         onPress={() => router.push({ pathname: '/note/[id]', params: { id: 'new', areaId } })}
       />
+      <AttachmentsCard owner={{ type: 'area', ref: areaId }} />
     </View>
   );
 }
