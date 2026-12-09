@@ -580,3 +580,24 @@ Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem 
   (blendet Optionen und Abgesagtes aus, gespeichert); er erscheint nur, wenn ein Bereich das Film-Modul nutzt.
 - Drehtag-Karte (Klappe) oben auf „Heute“: erster nicht abgesagter Film-Termin von heute oder morgen, der noch nicht
   vorbei ist, Fix vor Optionen. Sie zeigt Call, Wrap, Drehtag X/Y und Motiv.
+
+### Schnelleingabe und Inbox-Erkennung (Schritt 12)
+
+- Ein Parser für beides: `src/features/capture/parse.ts`, chrono-node 2.10.3 (`chrono.de.parse(text, ref, { forwardDate: true })`,
+  Typen aus `node_modules/chrono-node/dist/esm/locales/de/index.d.ts`) plus eigene Regeln. 39 deutsche Beispielsätze im Test.
+- Zeitzone: chrono rechnet in der Zeitzone des Geräts. Der Parser gibt chrono deshalb ein lokales Datum mit den Berliner
+  Uhrzeit-Feldern und baut das Ergebnis aus den erkannten Feldern mit `atLocalTime` (Europe/Berlin) neu auf.
+- Eigene Regeln, weil chrono auf Deutsch sonst Fehler macht:
+  - „12.12.“ ohne Jahr (chrono erkennt es nicht): dieses Jahr, liegt es zurück, nächstes Jahr.
+  - Treffer mitten in einem Wort werden verworfen („früh“ ist nicht „Fr“).
+  - Ein Wochentag und eine Uhrzeit, die chrono getrennt meldet („Fr. 19 Uhr“), werden zusammengeführt.
+  - „… bis 4 Uhr“ ergibt das Ende. Ein Ende vor dem Beginn zählt zum nächsten Tag.
+  - Dauer: „2 Std“, „90 min“ und „für 3 Stunden“ immer. Ein bloßes „10h“ nur dann, wenn sonst eine Uhrzeit dasteht
+    („Do 7 Uhr Dreh 10h“), sonst ist es die Uhrzeit („Kino 20h“).
+  - Tageszeiten („Dienstag Abend“) übernehmen chronos Vorschlag (18 Uhr), ein bloßer Tag ergibt einen ganztägigen Termin.
+- Typen: `-`/`[]` am Anfang → Aufgabe (Liste „Aufgaben“ des Bereichs), `!` → Aufgabe fällig heute, Datum → Termin, sonst
+  Notiz in der Inbox. `#name` wählt den Bereich, `@name` verknüpft die Person (der Name bleibt im Titel), jeweils nach exaktem
+  Namen oder eindeutigem Anfang, ohne Akzente. Unbekannte Namen werden im Sheet angezeigt.
+- Ohne `#` gilt der erste Bereich des aktuellen Modus. Termine laufen über dieselbe Logik wie das Formular (iCloud-Schreibziel
+  inklusive). Inbox-Notizen behalten den Text, wie er getippt wurde.
+- Inbox: Tippen bietet „Als Termin / Aufgabe / Notiz“ an, der erkannte Typ steht oben. „Als Notiz“ legt eine echte Notiz an.

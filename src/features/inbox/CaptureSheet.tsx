@@ -1,56 +1,149 @@
 /**
- * Universal capture (PROMPT.md §13.2, Phase 1): one line with keyboard focus, "Speichern" puts it
- * into the inbox. Recognition of dates, tasks and #areas follows in Phase 2.
+ * Universal capture (PROMPT.md §13.2): one line with keyboard focus. The text is recognized while typing
+ * (date/time → Termin, "-"/"[]"/"!" → Aufgabe, otherwise Notiz in der Inbox); a chip shows the type and a
+ * tap changes it before saving.
  */
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useRepos } from '@/data/context';
+import { useData } from '@/data/useData';
+import { matchesMode } from '@/features/areas/mode';
+import { useModeStore } from '@/features/areas/modeStore';
+import { formatTime } from '@/features/calendar/items';
+import type { CaptureKind } from '@/features/capture/parse';
+import { recognize } from '@/features/capture/parse';
+import { CaptureError, saveCapture } from '@/features/capture/save';
+import { eventKitAvailable } from '@/features/ical/eventKit';
+import { createInIcloud } from '@/features/ical/icloudTarget';
+import { dueLabel } from '@/features/lists/labels';
+import { useUndoStore } from '@/features/undo/undoStore';
 import { colors, fonts, fontSize, radius, space, touchTarget } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
+import { Chip, ChipRow } from '@/shared/ui/Chip';
+import { formatLongDate } from '@/shared/utils/date';
+import { useNow } from '@/shared/utils/useNow';
+import { today } from '@/shared/utils/wallTime';
 
 import { INBOX_MAX_LENGTH } from './repository';
 
-export function CaptureSheet() {
+const KIND_LABELS: Record<CaptureKind, string> = { event: 'Termin', task: 'Aufgabe', note: 'Notiz' };
+const KINDS: CaptureKind[] = ['event', 'task', 'note'];
+
+export function CaptureSheet({ initialText = '' }: { initialText?: string }) {
   const repos = useRepos();
   const insets = useSafeAreaInsets();
-  const [text, setText] = useState('');
+  const now = useNow();
+  const mode = useModeStore((s) => s.mode);
+  const pushUndo = useUndoStore((s) => s.push);
+  const [text, setText] = useState(initialText);
+  const [override, setOverride] = useState<CaptureKind | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const context = useData(['areas', 'people', 'settings'], ['capture-context'], async () => {
+    const [areas, people, reminders] = await Promise.all([
+      repos.areas.list(),
+      repos.people.list(''),
+      repos.settings.get('default_reminders'),
+    ]);
+    return { areas, people, reminders };
+  });
+  const areas = useMemo(() => context.data?.areas ?? [], [context.data]);
+  const people = useMemo(() => context.data?.people ?? [], [context.data]);
+  const rec = useMemo(() => recognize(text, { now, areas, people }), [text, now, areas, people]);
+  const kind = override ?? rec.kind;
+  const defaultArea = areas.find((a) => matchesMode(a.scope, mode)) ?? areas[0];
+  const area = areas.find((a) => a.id === (rec.areaId ?? defaultArea?.id));
 
   async function save() {
     if (text.trim() === '' || saving) return;
     setSaving(true);
     setError(null);
     try {
-      await repos.inbox.add(text, Platform.OS === 'web' ? 'web' : 'app');
+      const result = await saveCapture(repos, text, rec, kind, {
+        source: Platform.OS === 'web' ? 'web' : 'app',
+        defaultAreaId: defaultArea?.id ?? null,
+        reminders: context.data?.reminders ?? [],
+        now: new Date(),
+        createInIcloud: eventKitAvailable ? createInIcloud(repos) : null,
+      });
+      if (result.undoable) pushUndo(result.label, result.changes, result.revert);
       router.back();
-    } catch {
-      setError('Speichern hat nicht geklappt. Bitte versuche es noch einmal.');
+    } catch (e) {
+      setError(
+        e instanceof CaptureError
+          ? e.message
+          : 'Speichern hat nicht geklappt. Bitte versuche es noch einmal.',
+      );
       setSaving(false);
     }
   }
 
+  const details: string[] = [];
+  if (kind === 'event') {
+    if (rec.start === null) details.push('Nächste volle Stunde');
+    else if (rec.allDay) details.push(`${formatLongDate(rec.start)} · ganztägig`);
+    else
+      details.push(
+        `${formatLongDate(rec.start)} · ${formatTime(rec.start)}${rec.end !== null ? `–${formatTime(rec.end)}` : ''}`,
+      );
+  }
+  if (kind === 'task' && rec.dueDay !== null) details.push(`fällig ${dueLabel(rec.dueDay, today(now)).text}`);
+  if (kind !== 'note' && area !== undefined)
+    details.push(kind === 'task' ? `Aufgaben · ${area.name}` : area.name);
+  if (kind === 'note')
+    details.push(rec.areaId !== null && area !== undefined ? `Inbox · ${area.name}` : 'Inbox');
+  if (kind === 'event' && rec.personIds.length > 0) {
+    details.push(rec.personIds.map((id) => people.find((p) => p.id === id)?.name ?? '').join(', '));
+  }
+  const warnings = [
+    ...(rec.unknownArea !== null ? [`Bereich „${rec.unknownArea}“ gibt es nicht`] : []),
+    ...rec.unknownPeople.map((p) => `Person „${p}“ gibt es nicht`),
+  ];
+
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom + space.lg }]}>
-      <AppText variant="title">In die Inbox</AppText>
+      <AppText variant="title">Erfassen</AppText>
       <TextInput
         autoFocus
         value={text}
-        onChangeText={setText}
+        onChangeText={(t) => {
+          setText(t);
+          setError(null);
+        }}
         onSubmitEditing={() => void save()}
         returnKeyType="done"
         submitBehavior="submit"
         maxLength={INBOX_MAX_LENGTH}
-        placeholder="Was möchtest du festhalten?"
+        placeholder="z. B. Do 7 Uhr Dreh #Arbeit"
         placeholderTextColor={colors.textMuted}
         selectionColor={colors.accent}
-        accessibilityLabel="Eintrag für die Inbox"
+        accessibilityLabel="Eingabe"
+        accessibilityHint="Datum und Uhrzeit ergeben einen Termin, Bindestrich eine Aufgabe, sonst eine Notiz in der Inbox"
         style={styles.input}
       />
+      {text.trim() !== '' && (
+        <View style={styles.preview}>
+          <ChipRow>
+            {KINDS.map((k) => (
+              <Chip key={k} label={KIND_LABELS[k]} selected={kind === k} onPress={() => setOverride(k)} />
+            ))}
+          </ChipRow>
+          {rec.title !== '' && kind !== 'note' && <AppText numberOfLines={2}>{rec.title}</AppText>}
+          <AppText variant="mono" muted>
+            {details.filter((d) => d !== '').join(' · ')}
+          </AppText>
+          {warnings.map((w) => (
+            <AppText key={w} variant="small" style={styles.warning}>
+              {w}
+            </AppText>
+          ))}
+        </View>
+      )}
       {error !== null && (
         <AppText variant="small" style={styles.error} accessibilityLiveRegion="polite">
           {error}
@@ -64,7 +157,7 @@ export function CaptureSheet() {
           <Button
             label="Speichern"
             loading={saving}
-            disabled={text.trim() === ''}
+            disabled={text.trim() === '' || context.data === undefined}
             onPress={() => void save()}
           />
         </View>
@@ -90,6 +183,8 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: fontSize.body,
   },
+  preview: { gap: space.sm },
+  warning: { color: colors.danger },
   error: {
     color: colors.danger,
   },

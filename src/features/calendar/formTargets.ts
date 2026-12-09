@@ -17,6 +17,8 @@ export type SaveResult = {
   revert: (() => Promise<void>) | null;
   /** false: the change cannot be undone completely, so no undo is offered. */
   undoable: boolean;
+  /** New events: what was created (people can be linked to it). */
+  created?: { type: 'event' | 'external_event'; ref: string };
 };
 
 export type FormTarget = {
@@ -57,6 +59,7 @@ export function newEventTarget(
           changes: mergeChanges(created.changes, reminders),
           revert: null,
           undoable: true,
+          created: { type: 'event', ref: created.id },
         };
       }
       if (inboxId !== null) {

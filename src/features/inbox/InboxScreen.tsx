@@ -9,20 +9,31 @@ import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeabl
 
 import { useRepos } from '@/data/context';
 import { useData } from '@/data/useData';
+import { matchesMode } from '@/features/areas/mode';
+import { useModeStore } from '@/features/areas/modeStore';
 import type { Area } from '@/features/areas/repository';
+import { recognize, type CaptureKind, type Named } from '@/features/capture/parse';
 import { MainScreen } from '@/features/navigation/MainScreen';
 import { useIsDesktop } from '@/features/navigation/useIsDesktop';
 import { useUndoStore } from '@/features/undo/undoStore';
 import { colors, radius, space, touchTarget } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
+import { ChoiceDialog } from '@/shared/ui/ChoiceDialog';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { IconButton } from '@/shared/ui/IconButton';
 import { FolderOpen, Inbox, Trash } from '@/shared/ui/icons';
 import { agoLabel } from '@/shared/utils/relativeTime';
 import { useNow } from '@/shared/utils/useNow';
 
+import { ConvertError, inboxToNote, inboxToTask } from './convert';
 import type { InboxItem } from './repository';
+
+const CONVERT_LABELS: Record<CaptureKind, string> = {
+  event: 'Als Termin',
+  task: 'Als Aufgabe',
+  note: 'Als Notiz',
+};
 
 function AreaChips({
   areas,
@@ -56,11 +67,13 @@ function InboxRow({
   area,
   areas,
   desktop,
+  context,
 }: {
   item: InboxItem;
   area: Area | undefined;
   areas: Area[];
   desktop: boolean;
+  context: { people: Named[]; fallbackAreaId: string | null };
 }) {
   const repos = useRepos();
   const pushUndo = useUndoStore((s) => s.push);
@@ -74,21 +87,50 @@ function InboxRow({
     setPicking(false);
     pushUndo('Bereich zugewiesen', await repos.inbox.assignArea(item.id, areaId));
   }
-  const convert = () =>
-    router.push({
-      pathname: '/event/new',
-      params: {
-        title: item.text,
-        inboxId: item.id,
-        ...(item.area_id !== null ? { areaId: item.area_id } : {}),
-      },
-    });
+  const [choosing, setChoosing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const rec = recognize(item.text, { now: new Date(now), areas, people: context.people });
+  const choices = (['event', 'task', 'note'] as const)
+    .map((k) => ({
+      value: k,
+      label: CONVERT_LABELS[k],
+      variant: k === rec.kind ? ('primary' as const) : ('secondary' as const),
+    }))
+    .sort((a, b) => Number(b.value === rec.kind) - Number(a.value === rec.kind));
+
+  async function convert(kind: CaptureKind) {
+    setChoosing(false);
+    setError(null);
+    try {
+      if (kind === 'event') {
+        const areaId = item.area_id ?? rec.areaId;
+        router.push({
+          pathname: '/event/new',
+          params: {
+            title: rec.title === '' ? item.text : rec.title,
+            inboxId: item.id,
+            ...(rec.start !== null ? { start: rec.start.toISOString() } : {}),
+            ...(rec.allDay ? { allDay: '1' } : {}),
+            ...(areaId !== null ? { areaId } : {}),
+          },
+        });
+      } else if (kind === 'task') {
+        pushUndo('Als Aufgabe abgelegt', await inboxToTask(repos, item, rec, context.fallbackAreaId));
+      } else {
+        const note = await inboxToNote(repos, item, rec);
+        pushUndo('Als Notiz abgelegt', note.changes);
+        router.push({ pathname: '/note/[id]', params: { id: note.id } });
+      }
+    } catch (e) {
+      setError(e instanceof ConvertError ? e.message : 'Umwandeln hat nicht geklappt.');
+    }
+  }
 
   const content = (
     <Pressable
       accessibilityRole="button"
-      accessibilityHint="Öffnet die Umwandlung in einen Termin"
-      onPress={convert}
+      accessibilityHint="Umwandeln in Termin, Aufgabe oder Notiz"
+      onPress={() => setChoosing(true)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       <View style={styles.rowText}>
@@ -164,6 +206,19 @@ function InboxRow({
         </ReanimatedSwipeable>
       )}
       {picking && <AreaChips areas={areas} selected={item.area_id} onPick={(id) => void assign(id)} />}
+      {error !== null && (
+        <AppText variant="small" style={styles.error}>
+          {error}
+        </AppText>
+      )}
+      <ChoiceDialog
+        visible={choosing}
+        title="Umwandeln"
+        message={item.text}
+        choices={choices}
+        onChoose={(k) => void convert(k)}
+        onCancel={() => setChoosing(false)}
+      />
     </View>
   );
 }
@@ -174,6 +229,11 @@ export function InboxScreen() {
   const items = useData(['inbox_items'], ['inbox'], () => repos.inbox.listOpen());
   const areas = useData(['areas'], ['areas'], () => repos.areas.list());
   const areaById = new Map((areas.data ?? []).map((a) => [a.id, a]));
+  const people = useData(['people'], ['people-names'], () => repos.people.list(''));
+  const mode = useModeStore((s) => s.mode);
+  const fallbackAreaId =
+    (areas.data ?? []).find((a) => matchesMode(a.scope, mode))?.id ?? areas.data?.[0]?.id ?? null;
+  const context = { people: people.data ?? [], fallbackAreaId };
 
   return (
     <MainScreen title="Inbox" subtitle={desktop ? undefined : 'Nach rechts: Bereich · Nach links: Löschen'}>
@@ -195,6 +255,7 @@ export function InboxScreen() {
           area={item.area_id === null ? undefined : areaById.get(item.area_id)}
           areas={areas.data ?? []}
           desktop={desktop}
+          context={context}
         />
       ))}
     </MainScreen>

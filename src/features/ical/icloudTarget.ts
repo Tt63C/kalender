@@ -90,6 +90,7 @@ export function createInIcloud(repos: Repositories) {
       changes,
       revert: () => module.deleteEvent(created.externalId, null, created.calendarId, 'all'),
       undoable: true,
+      created: { type: 'external_event', ref: created.externalId },
     };
   };
 }
