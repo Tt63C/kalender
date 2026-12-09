@@ -50,7 +50,7 @@ Quelle: `PROMPT.md` §10 und §13.13 (Ergänzung 1). Abhaken erst, wenn die Defi
 - [x] URL-Schema `kalender://capture` (+ `?text=`), auch bei Kaltstart; Back-Tap-/Diktat-Anleitung in INSTALL.md (§13.3)
 - [x] Vorlagen (`templates`, `template_id`, „Als Vorlage speichern“, Chips im Plus-Sheet, Habit-Verknüpfung) (§13.4)
 - [x] Packlisten je Termin (`lists.target_type/target_ref`, Instanz pro Termin, manuelle Checkliste) (§13.5)
-- [ ] Globale Suche komplett (Notizen, Personen, Listenpunkte, Inbox, Bereiche, Anhang-Dateinamen; < 150 ms bei 5.000) (§13.7)
+- [x] Globale Suche komplett (Notizen, Personen, Listenpunkte, Inbox, Bereiche, Anhang-Dateinamen; < 150 ms bei 5.000) (§13.7)
 - [ ] Weiterleitung PC → iCloud
 - [ ] Release-IPA, iPhone-Testcheckliste
 

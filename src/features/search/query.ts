@@ -81,6 +81,18 @@ export type SearchResult = {
   url: string;
 };
 
+/** Everything that is not an appointment (Phase 2, §13.7). */
+export type OtherGroup = 'notes' | 'people' | 'tasks' | 'inbox' | 'areas' | 'files';
+
+export type OtherResult = {
+  key: string;
+  group: OtherGroup;
+  title: string;
+  subtitle: string | null;
+  color: string | null;
+  url: string;
+};
+
 export const SEARCH_LIMIT = 50;
 
 /**

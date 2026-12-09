@@ -8,6 +8,7 @@ import { mirrorOccurrences, type ExternalOccurrence } from '@/features/calendar/
 import type { AppEvent } from '@/features/calendar/eventsRepository';
 
 import { matchesAll, SEARCH_LIMIT, tokens } from './query';
+import type { OtherHits } from './search';
 
 /** Rows fetched by the ILIKE pre-filter before the all-words check. */
 const CANDIDATES = 500;
@@ -31,4 +32,28 @@ export async function loadIcloud(
     overlaps: { start: range.start.toISOString(), end: range.end.toISOString() },
   });
   return mirrorOccurrences(rows);
+}
+
+/** Notes, people, list items, inbox and file names: ILIKE on the longest word, then all words. */
+export async function findOther(repos: Repositories, text: string): Promise<OtherHits> {
+  const longest = [...tokens(text)].sort((a, b) => b.length - a.length)[0];
+  if (longest === undefined) return { notes: [], people: [], listItems: [], inbox: [], attachments: [] };
+  const store = repos.ctx.store;
+  const like = (columns: string[]) => ({ search: { columns, text: longest }, limit: CANDIDATES });
+  const [notes, people, listItems, inbox, attachments] = await Promise.all([
+    store.list('notes', like(['title', 'body_md'])),
+    store.list('people', like(['name', 'role', 'notes'])),
+    store.list('list_items', like(['text'])),
+    store.list('inbox_items', like(['text'])),
+    store.list('attachments', like(['file_name'])),
+  ]);
+  const keep = <T>(rows: T[], fields: (r: T) => (string | null)[]) =>
+    rows.filter((r) => matchesAll(fields(r), text)).slice(0, SEARCH_LIMIT);
+  return {
+    notes: keep(notes, (n) => [n.title, n.body_md]),
+    people: keep(people, (p) => [p.name, p.role, p.notes]),
+    listItems: keep(listItems, (i) => [i.text]),
+    inbox: keep(inbox, (i) => [i.text]),
+    attachments: keep(attachments, (f) => [f.file_name]),
+  };
 }

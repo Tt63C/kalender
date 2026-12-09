@@ -627,3 +627,15 @@ Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem 
   Eintrag (auch einen im Check-in entfernten), bleibt er unangetastet.
 - Der Abend-Check-in zeigt „Packen für morgen“ mit dem Stand jeder Packliste (z. B. „Packliste Drehtag: 3/12“). Den
   vollständigen Abend-Flow baut Phase 5 (§13.10).
+
+### Globale Suche komplett (Schritt 15)
+
+- Neue Gruppen: Notizen, Personen, Listenpunkte, Inbox (nur offene Einträge), Bereiche, Dateinamen von Anhängen. Jede hat ihr
+  eigenes Ziel (Notiz, Personenseite, Listenpunkt, Inbox, Bereichsseite, Anhang).
+- iPhone: FTS5-Tabellen aus Migration 0004 (`notes_fts`, `people_fts`, `list_items_fts`, `inbox_items_fts`), dieselbe
+  Abfrage wie bei Terminen (Präfix je Wort, alle Wörter, `bm25`, höchstens 50). Dateinamen und Bereiche sind wenige, sie laufen
+  über LIKE bzw. im Speicher mit derselben Wortregel.
+- PC: ILIKE auf das längste Wort (höchstens 500 Kandidaten je Tabelle), danach die Wortregel des iPhones.
+- Messung: `tests/node/search-performance.test.mjs` legt 5.000 Einträge in echtem SQLite an (2.000 Termine, 1.000 Notizen,
+  500 Personen, 1.000 Listenpunkte, 500 Inbox) und prüft vier Suchen über alle Indizes. Jede braucht unter 150 ms, auf dem
+  Entwicklungs-PC einschließlich Anlegen insgesamt rund 130 ms. Auf dem iPhone ist das noch nicht gemessen.

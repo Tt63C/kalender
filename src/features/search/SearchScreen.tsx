@@ -1,5 +1,6 @@
 /**
- * Globale Suche, Phase 1: Termine – eigene und iCloud (PROMPT.md §13.7). Results grouped by type,
+ * Globale Suche (PROMPT.md §13.7): Termine (eigene und iCloud), Notizen, Personen, Listenpunkte, Inbox,
+ * Bereiche und Dateinamen von Anhängen. Results grouped by type,
  * matches highlighted, recent searches kept on the device.
  */
 import { router, Stack } from 'expo-router';
@@ -16,15 +17,46 @@ import { EmptyState } from '@/shared/ui/EmptyState';
 import { Clock, Search } from '@/shared/ui/icons';
 import { formatLongDate } from '@/shared/utils/date';
 
-import { highlight, tokens, type SearchResult } from './query';
+import { highlight, tokens, type OtherGroup, type OtherResult, type SearchResult } from './query';
 import { useRecentSearchStore } from './recentStore';
-import { buildResults, searchWindow } from './search';
-import { findAppEvents, loadIcloud } from './sources';
+import { buildOtherResults, buildResults, searchWindow } from './search';
+import { findAppEvents, findOther, loadIcloud } from './sources';
 
-const GROUP_TITLES: Record<SearchResult['group'], string> = {
+const GROUP_TITLES: Record<SearchResult['group'] | OtherGroup, string> = {
   events: 'Termine',
   icloud: 'iCloud-Termine',
+  notes: 'Notizen',
+  people: 'Personen',
+  tasks: 'Listenpunkte',
+  inbox: 'Inbox',
+  areas: 'Bereiche',
+  files: 'Dateien',
 };
+const OTHER_GROUPS: OtherGroup[] = ['notes', 'people', 'tasks', 'inbox', 'areas', 'files'];
+
+function OtherRow({ result, query, onOpen }: { result: OtherResult; query: string; onOpen: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onOpen}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
+      <View style={[styles.bar, { backgroundColor: result.color ?? colors.line }]} />
+      <View style={styles.rowText}>
+        <Highlighted text={result.title} query={query} />
+        {result.subtitle !== null && result.subtitle !== '' && (
+          <AppText variant="small" muted numberOfLines={2}>
+            {highlight(result.subtitle, query).map((s, i) => (
+              <AppText key={i} variant="small" muted style={s.match ? styles.match : undefined}>
+                {s.text}
+              </AppText>
+            ))}
+          </AppText>
+        )}
+      </View>
+    </Pressable>
+  );
+}
 
 function Highlighted({ text, query, muted }: { text: string; query: string; muted?: boolean }) {
   return (
@@ -93,12 +125,27 @@ export function SearchScreen() {
     },
   );
 
-  const open = (result: SearchResult) => {
+  const others = useData(
+    ['notes', 'people', 'list_items', 'lists', 'inbox_items', 'areas', 'attachments'],
+    ['search-other', query],
+    async () => {
+      if (tokens(query).length === 0) return [];
+      const [hits, areas, lists] = await Promise.all([
+        findOther(repos, query),
+        repos.areas.list({ includeArchived: true }),
+        repos.ctx.store.list('lists'),
+      ]);
+      return buildOtherResults(query, hits, { areas, lists: new Map(lists.map((l) => [l.id, l])) });
+    },
+  );
+
+  const open = (result: { url: string }) => {
     remember(query);
     router.push(result.url as Parameters<typeof router.push>[0]);
   };
 
   const list = results.data ?? [];
+  const otherList = others.data ?? [];
   const searching = tokens(query).length > 0;
   return (
     <View style={styles.screen}>
@@ -111,7 +158,7 @@ export function SearchScreen() {
           value={text}
           onChangeText={setText}
           onSubmitEditing={() => remember(text)}
-          placeholder="Termine suchen"
+          placeholder="Termine, Notizen, Personen …"
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.accent}
           returnKeyType="search"
@@ -146,11 +193,13 @@ export function SearchScreen() {
         {!searching && recent.length === 0 && (
           <EmptyState
             icon={Search}
-            title="Termine finden"
-            message="Suche nach Titel, Ort oder Notiz – in deinen Terminen und in iCloud (ein Jahr zurück und voraus)."
+            title="Alles finden"
+            message="Termine (auch iCloud, ein Jahr zurück und voraus), Notizen, Personen, Listenpunkte, Inbox, Bereiche und Dateinamen."
           />
         )}
-        {searching && results.loading && list.length === 0 && <ActivityIndicator color={colors.accent} />}
+        {searching && (results.loading || others.loading) && list.length + otherList.length === 0 && (
+          <ActivityIndicator color={colors.accent} />
+        )}
         {results.error !== null && (
           <AppText style={{ color: colors.danger }}>Suche fehlgeschlagen: {results.error.message}</AppText>
         )}
@@ -159,9 +208,14 @@ export function SearchScreen() {
             iCloud-Termine konnten nicht geladen werden: {icloud.error.message}
           </AppText>
         )}
-        {searching && !results.loading && list.length === 0 && results.error === null && (
-          <AppText muted>Nichts gefunden für „{query}“.</AppText>
+        {others.error !== null && (
+          <AppText style={{ color: colors.danger }}>Suche fehlgeschlagen: {others.error.message}</AppText>
         )}
+        {searching &&
+          !results.loading &&
+          !others.loading &&
+          list.length + otherList.length === 0 &&
+          results.error === null && <AppText muted>Nichts gefunden für „{query}“.</AppText>}
         {(['events', 'icloud'] as const).map((group) => {
           const inGroup = list.filter((r) => r.group === group);
           if (inGroup.length === 0) return null;
@@ -174,6 +228,24 @@ export function SearchScreen() {
                 {inGroup.map((r, i) => (
                   <View key={r.key} style={i > 0 ? styles.divider : undefined}>
                     <ResultRow result={r} query={query} onOpen={() => open(r)} />
+                  </View>
+                ))}
+              </View>
+            </View>
+          );
+        })}
+        {OTHER_GROUPS.map((group) => {
+          const inGroup = otherList.filter((r) => r.group === group);
+          if (inGroup.length === 0) return null;
+          return (
+            <View key={group} style={styles.section}>
+              <AppText variant="small" muted>
+                {GROUP_TITLES[group]} · {inGroup.length}
+              </AppText>
+              <View style={styles.card}>
+                {inGroup.map((r, i) => (
+                  <View key={r.key} style={i > 0 ? styles.divider : undefined}>
+                    <OtherRow result={r} query={query} onOpen={() => open(r)} />
                   </View>
                 ))}
               </View>
