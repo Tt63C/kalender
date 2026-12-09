@@ -6,6 +6,9 @@ import { useNotificationRouting } from '@/features/reminders/useReminderSchedule
 import { UndoBar } from '@/features/undo/UndoBar';
 import { colors } from '@/shared/theme';
 
+/** Deep links (kalender://capture, notifications) open on top of the main screens, also at a cold start. */
+export const unstable_settings = { anchor: '(drawer)' };
+
 export default function AppLayout() {
   const { session } = useAuth();
   useNotificationRouting();

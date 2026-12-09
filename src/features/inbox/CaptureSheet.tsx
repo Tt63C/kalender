@@ -3,7 +3,6 @@
  * (date/time → Termin, "-"/"[]"/"!" → Aufgabe, otherwise Notiz in der Inbox); a chip shows the type and a
  * tap changes it before saving.
  */
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,18 +27,19 @@ import { formatLongDate } from '@/shared/utils/date';
 import { useNow } from '@/shared/utils/useNow';
 import { today } from '@/shared/utils/wallTime';
 
+import { closeCapture } from './QuickCapture';
 import { INBOX_MAX_LENGTH } from './repository';
 
 const KIND_LABELS: Record<CaptureKind, string> = { event: 'Termin', task: 'Aufgabe', note: 'Notiz' };
 const KINDS: CaptureKind[] = ['event', 'task', 'note'];
 
-export function CaptureSheet({ initialText = '' }: { initialText?: string }) {
+export function CaptureSheet() {
   const repos = useRepos();
   const insets = useSafeAreaInsets();
   const now = useNow();
   const mode = useModeStore((s) => s.mode);
   const pushUndo = useUndoStore((s) => s.push);
-  const [text, setText] = useState(initialText);
+  const [text, setText] = useState('');
   const [override, setOverride] = useState<CaptureKind | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,7 +72,7 @@ export function CaptureSheet({ initialText = '' }: { initialText?: string }) {
         createInIcloud: eventKitAvailable ? createInIcloud(repos) : null,
       });
       if (result.undoable) pushUndo(result.label, result.changes, result.revert);
-      router.back();
+      closeCapture();
     } catch (e) {
       setError(
         e instanceof CaptureError
@@ -151,7 +151,7 @@ export function CaptureSheet({ initialText = '' }: { initialText?: string }) {
       )}
       <View style={styles.buttons}>
         <View style={styles.flex}>
-          <Button label="Abbrechen" variant="secondary" onPress={() => router.back()} />
+          <Button label="Abbrechen" variant="secondary" onPress={closeCapture} />
         </View>
         <View style={styles.flex}>
           <Button

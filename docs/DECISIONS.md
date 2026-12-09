@@ -601,3 +601,12 @@ Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem 
 - Ohne `#` gilt der erste Bereich des aktuellen Modus. Termine laufen über dieselbe Logik wie das Formular (iCloud-Schreibziel
   inklusive). Inbox-Notizen behalten den Text, wie er getippt wurde.
 - Inbox: Tippen bietet „Als Termin / Aufgabe / Notiz“ an, der erkannte Typ steht oben. „Als Notiz“ legt eine echte Notiz an.
+
+### URL-Schema und Schnellerfassung (Schritt 13)
+
+- `kalender://capture` (Dev: `kalender-dev://capture`) öffnet die Route `/capture` als Sheet. Mit `?text=` wird der Text
+  sofort mit der Quelle `shortcut` in die Inbox gelegt, kurz bestätigt, und das Sheet schließt sich nach 1,5 s.
+- Kaltstart: `unstable_settings = { anchor: '(drawer)' }` in `app/(app)/_layout.tsx` (expo-router SDK 58, `anchor`
+  ersetzt das veraltete `initialRouteName`, siehe `node_modules/expo-router/build/layoutAnchor.js`). Damit liegt „Heute“
+  unter dem Sheet, und Schließen führt dorthin zurück. Ohne Anmeldung zeigt die App zuerst den Login (Stack.Protected).
+- Keine Entitlements, keine Extension, kein Siri. Die Anleitung für Kurzbefehle und Back-Tap steht in INSTALL.md §8a.

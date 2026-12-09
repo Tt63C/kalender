@@ -265,6 +265,40 @@ E-Mail-Adresse eingeben → **Code senden** → 6-stelligen Code aus der Mail ei
 
 ---
 
+## 8a. Schnellerfassung per Kurzbefehl und Back-Tap (ab Phase 2)
+
+Die App öffnet sich über ihr URL-Schema, ganz ohne Extension oder Siri. Die Release-App nutzt `kalender://`, die
+Entwicklungs-App `kalender-dev://`. Die Schritte unten verwenden die Release-App. Für den Dev-Client ersetzt du
+`kalender://` durch `kalender-dev://`.
+
+**Kurzbefehl „Schnellerfassung“ (öffnet das Eingabe-Sheet)**
+
+1. App **Kurzbefehle** öffnen → **+** (neuer Kurzbefehl).
+2. Oben auf den Namen tippen → **Umbenennen** → `Schnellerfassung`.
+3. **Aktion hinzufügen** → nach `URL öffnen` suchen → **URL öffnen** wählen.
+4. In das URL-Feld `kalender://capture` eintragen → **Fertig**.
+5. Test: Kurzbefehl antippen. Die App öffnet sich mit dem Eingabefeld, auch wenn sie vorher geschlossen war.
+
+**Kurzbefehl „Diktat in Inbox“ (speichert gesprochenen Text direkt in die Inbox)**
+
+1. **Kurzbefehle** → **+** → umbenennen in `Diktat in Inbox`.
+2. **Aktion hinzufügen** → `Text diktieren` → **Text diktieren** (Sprache: Deutsch).
+3. **Aktion hinzufügen** → `URL-Codierung` suchen → **URL codieren** (Modus: Codieren). Als Eingabe ist automatisch
+   „Diktierter Text“ gesetzt.
+4. **Aktion hinzufügen** → **URL öffnen**. In das Feld `kalender://capture?text=` tippen und direkt dahinter über
+   **Variable auswählen** die Variable **URL-codierter Text** einsetzen → **Fertig**.
+5. Test: Kurzbefehl starten, etwas sagen, zum Beispiel „Morgen Akkus laden“. Die App zeigt kurz „In der Inbox“ und
+   schließt das Fenster. Der Eintrag steht in der Inbox und kann dort umgewandelt werden.
+
+**Back-Tap (zweimal oder dreimal auf die iPhone-Rückseite tippen)**
+
+1. **Einstellungen** → **Bedienungshilfen** → **Tippen** → ganz unten **Auf Rückseite tippen**.
+2. **Doppeltippen** → unter „Kurzbefehle“ **Schnellerfassung** wählen.
+3. Zurück → **Dreifachtippen** → **Diktat in Inbox** wählen.
+
+Hinweis: Was du per Diktat-Link speicherst, landet zuerst unverändert in der Inbox. Erkennung (Termin, Aufgabe, `#Bereich`)
+passiert beim Umwandeln dort oder direkt im Eingabe-Sheet der Schnellerfassung.
+
 ## 9. Web-App am PC als App installieren (Microsoft Edge)
 
 1. `https://kalender-eov.pages.dev` in **Microsoft Edge** öffnen und anmelden (Code per Mail, wie am iPhone).
