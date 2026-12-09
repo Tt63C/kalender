@@ -566,3 +566,17 @@ Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem 
 - Speicheranzeige in den Einstellungen: Summe der Anhänge gegen 1 GB, Warnung ab 800 MB, dazu der lokale Platz am iPhone.
 - Endgültiges Löschen: Vor `purge_deleted()` entfernt die tägliche Bereinigung die Dateien der Anhänge, die seit mehr als
   30 Tagen gelöscht sind (`sync/remote.ts`). Scheitert das, bleiben die Zeilen und der nächste Tag versucht es erneut.
+
+### Film-Modul (Schritt 11)
+
+- Call und Wrap werden als Zeitpunkte des ersten Vorkommens gespeichert. Jedes Vorkommen einer Serie behält denselben
+  Abstand zu seinem eigenen Beginn. Verschieben (Drag, Serie, „ab hier“) nimmt Call und Wrap mit. iCloud-Overlays gelten je
+  Vorkommen, dort sind die Zeiten absolut.
+- Eingabe: Call am Starttag, Wrap am Endtag. Ein Wrap vor dem Call zählt zum nächsten Tag (Nachtdreh). Drehtag X/Y mit
+  X ≤ Y. „Motiv/Location“ ist das vorhandene Ortsfeld (Beschriftung „Motiv / Ort“ in Film-Bereichen).
+- Der Film-Abschnitt erscheint in Bereichen mit eingeschaltetem Film-Modul und immer dann, wenn ein Termin schon Film-Daten hat.
+- Darstellung: Optionen bekommen diagonale Streifen in Bereichsfarbe (react-native-svg-Pattern, das Paket ist seit Phase 0
+  im Build) und das Label „1. Opt.“/„2. Opt.“ in DM Mono. Abgesagt: grau, durchgestrichen. Filter „Nur Fix“ im Kalender
+  (blendet Optionen und Abgesagtes aus, gespeichert); er erscheint nur, wenn ein Bereich das Film-Modul nutzt.
+- Drehtag-Karte (Klappe) oben auf „Heute“: erster nicht abgesagter Film-Termin von heute oder morgen, der noch nicht
+  vorbei ist, Fix vor Optionen. Sie zeigt Call, Wrap, Drehtag X/Y und Motiv.

@@ -16,6 +16,7 @@ import { eventKitAvailable } from '@/features/ical/eventKit';
 import { createInIcloud } from '@/features/ical/icloudTarget';
 import { REMINDER_PRESETS, reminderLabel } from '@/features/reminders/repository';
 import { AttachmentsCard } from '@/features/attachments/AttachmentsCard';
+import { FilmFields, hasFilmData } from '@/features/film/FilmFields';
 import { LinkedNotes } from '@/features/notes/LinkedNotes';
 import { LinkedPeople } from '@/features/people/LinkedPeople';
 import type { NoteTarget } from '@/features/notes/repository';
@@ -284,9 +285,18 @@ type EventFormProps = {
   isNew: boolean;
   /** Existing events: what linked notes hang on (§7.11). */
   notesTarget?: NoteTarget;
+  /** Area that applies while none is chosen (iCloud: the calendar's mapping). */
+  defaultAreaId?: string | null;
 };
 
-export function EventForm({ initial, areas, target, isNew, notesTarget }: EventFormProps) {
+export function EventForm({
+  initial,
+  areas,
+  target,
+  isNew,
+  notesTarget,
+  defaultAreaId = null,
+}: EventFormProps) {
   const repos = useRepos();
   const pushUndo = useUndoStore((s) => s.push);
   // "Standard" = the means of travel from the settings (§13.12), shown on the chip.
@@ -298,6 +308,8 @@ export function EventForm({ initial, areas, target, isNew, notesTarget }: EventF
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState<'save' | 'delete' | null>(null);
   const [customReminder, setCustomReminder] = useState('');
+
+  const filmArea = areas.find((a) => a.id === (form.areaId ?? defaultAreaId))?.film_enabled === true;
 
   const update = (patch: Partial<EventFormState>) => {
     setForm((f) => ({ ...f, ...patch }));
@@ -400,9 +412,13 @@ export function EventForm({ initial, areas, target, isNew, notesTarget }: EventF
         )
       )}
 
+      {(filmArea || hasFilmData(form)) && (
+        <FilmFields value={form} startDay={form.startDay} endDay={form.endDay} onChange={update} />
+      )}
+
       <Card title="Ort und Notizen">
         <TextField
-          label="Ort"
+          label={filmArea ? 'Motiv / Ort' : 'Ort'}
           value={form.location}
           onChangeText={(location) => update({ location })}
           maxLength={500}

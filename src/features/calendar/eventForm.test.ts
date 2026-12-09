@@ -108,4 +108,65 @@ describe('event form', () => {
     expect(nextFullHour(new Date('2026-12-08T06:20:00Z')).toISOString()).toBe('2026-12-08T07:00:00.000Z');
     expect(nextFullHour(new Date('2026-12-08T22:30:00Z')).toISOString()).toBe('2026-12-08T23:00:00.000Z');
   });
+
+  it('converts film fields: call on the start day, a wrap after midnight on the next day', () => {
+    const result = formToInput({
+      ...base(),
+      filmStatus: 'option_1',
+      callTime: '05:30',
+      wrapTime: '01:00',
+      shootDayNo: '3',
+      shootDayTotal: '12',
+    });
+    expect(result).toEqual({
+      ok: true,
+      input: expect.objectContaining({
+        film_status: 'option_1',
+        call_at: '2026-12-08T04:30:00.000Z',
+        wrap_at: '2026-12-09T00:00:00.000Z',
+        shoot_day_no: 3,
+        shoot_day_total: 12,
+      }),
+    });
+    expect(formToInput({ ...base(), shootDayNo: '5', shootDayTotal: '4' })).toEqual({
+      ok: false,
+      error: 'Der Drehtag ist größer als die Zahl der Drehtage.',
+    });
+    expect(formToInput({ ...base(), callTime: '5h' })).toEqual({
+      ok: false,
+      error: 'Call: bitte eine Uhrzeit wie 06:30 eingeben.',
+    });
+  });
+
+  it('shows call and wrap of the chosen occurrence', () => {
+    const event = {
+      title: 'Dreh',
+      area_id: AREA,
+      all_day: false,
+      start_at: '2026-12-08T06:00:00.000Z',
+      end_at: '2026-12-08T16:00:00.000Z',
+      rrule: 'FREQ=WEEKLY',
+      location_text: null,
+      notes: null,
+      travel_mode: null,
+      travel_minutes: null,
+      prep_minutes: null,
+      film_status: 'fix',
+      call_at: '2026-12-08T05:00:00.000Z',
+      wrap_at: '2026-12-08T17:00:00.000Z',
+      shoot_day_no: null,
+      shoot_day_total: null,
+    } as AppEvent;
+    const f = eventToForm(
+      event,
+      { start: new Date('2026-12-15T06:00:00Z'), end: new Date('2026-12-15T16:00:00Z') },
+      [],
+    );
+    expect([f.filmStatus, f.callTime, f.wrapTime, f.startDay]).toEqual([
+      'fix',
+      '06:00',
+      '18:00',
+      '2026-12-15',
+    ]);
+  });
 });

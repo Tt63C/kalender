@@ -3,6 +3,14 @@
  * Dates are local days, times "HH:MM" in Europe/Berlin; all-day events end at the start of the
  * day after the last day (exclusive end).
  */
+import {
+  callInstant,
+  filmInfo,
+  wrapInstant,
+  type FilmColumns,
+  type FilmInfo,
+  type FilmStatus,
+} from '@/features/film/logic';
 import type { TRAVEL_MODES } from '@/shared/models/enums';
 import {
   addDays,
@@ -35,7 +43,28 @@ export type EventFormState = {
   travelMinutes: string;
   prepMinutes: string;
   reminders: number[];
+  /** Film module (only shown for areas with film on). */
+  filmStatus: FilmStatus | null;
+  callTime: string;
+  wrapTime: string;
+  shootDayNo: string;
+  shootDayTotal: string;
 };
+
+const NO_FILM = { filmStatus: null, callTime: '', wrapTime: '', shootDayNo: '', shootDayTotal: '' } as const;
+
+function filmForm(
+  film: FilmInfo | null,
+): Pick<EventFormState, 'filmStatus' | 'callTime' | 'wrapTime' | 'shootDayNo' | 'shootDayTotal'> {
+  if (film === null) return NO_FILM;
+  return {
+    filmStatus: film.status,
+    callTime: film.callAt === null ? '' : timeOf(film.callAt),
+    wrapTime: film.wrapAt === null ? '' : timeOf(film.wrapAt),
+    shootDayNo: film.shootDayNo === null ? '' : String(film.shootDayNo),
+    shootDayTotal: film.shootDayTotal === null ? '' : String(film.shootDayTotal),
+  };
+}
 
 export const DEFAULT_DURATION_MIN = 60;
 
@@ -79,6 +108,7 @@ export function newEventForm(params: {
     travelMinutes: '',
     prepMinutes: '',
     reminders: params.reminders,
+    ...NO_FILM,
   };
 }
 
@@ -104,6 +134,7 @@ export function eventToForm(
     travelMinutes: event.travel_minutes === null ? '' : String(event.travel_minutes),
     prepMinutes: event.prep_minutes === null ? '' : String(event.prep_minutes),
     reminders,
+    ...filmForm(filmInfo(event, event.start_at, occurrence.start)),
   };
 }
 
@@ -120,6 +151,7 @@ export function externalToForm(params: {
   travelMinutes: number | null;
   prepMinutes: number | null;
   reminders: number[];
+  film: FilmInfo | null;
 }): EventFormState {
   const lastDay = params.allDay ? addDays(dayOf(params.end), -1) : dayOf(params.end);
   const startDay = dayOf(params.start);
@@ -138,6 +170,7 @@ export function externalToForm(params: {
     travelMinutes: params.travelMinutes === null ? '' : String(params.travelMinutes),
     prepMinutes: params.prepMinutes === null ? '' : String(params.prepMinutes),
     reminders: params.reminders,
+    ...filmForm(params.film),
   };
 }
 
@@ -164,6 +197,36 @@ function optionalMinutes(value: string, label: string): number | null | string {
   if (trimmed === '') return null;
   if (!/^\d{1,4}$/.test(trimmed)) return `${label}: bitte eine Zahl in Minuten eingeben.`;
   return Number(trimmed);
+}
+
+function optionalDayNo(value: string, label: string): number | null | string {
+  const trimmed = value.trim();
+  if (trimmed === '') return null;
+  if (!/^\d{1,3}$/.test(trimmed) || Number(trimmed) < 1) return `${label}: bitte eine Zahl ab 1 eingeben.`;
+  return Number(trimmed);
+}
+
+/** Film columns from the form; call on the start day, wrap on the end day (or after midnight). */
+function filmFields(state: EventFormState, start: Date, end: Date): FilmColumns | string {
+  const call = state.callTime.trim() === '' ? null : parseTime(state.callTime);
+  if (call === null && state.callTime.trim() !== '') return 'Call: bitte eine Uhrzeit wie 06:30 eingeben.';
+  const wrap = state.wrapTime.trim() === '' ? null : parseTime(state.wrapTime);
+  if (wrap === null && state.wrapTime.trim() !== '') return 'Wrap: bitte eine Uhrzeit wie 19:00 eingeben.';
+  const no = optionalDayNo(state.shootDayNo, 'Drehtag');
+  if (typeof no === 'string') return no;
+  const total = optionalDayNo(state.shootDayTotal, 'Drehtage gesamt');
+  if (typeof total === 'string') return total;
+  if (no !== null && total !== null && no > total) return 'Der Drehtag ist größer als die Zahl der Drehtage.';
+  const callAt = call === null ? null : callInstant(dayOf(start), call.hours, call.minutes);
+  const endDay = state.allDay ? state.endDay : dayOf(end);
+  const wrapAt = wrap === null ? null : wrapInstant(endDay, wrap.hours, wrap.minutes, callAt ?? start);
+  return {
+    film_status: state.filmStatus,
+    call_at: callAt === null ? null : callAt.toISOString(),
+    wrap_at: wrapAt === null ? null : wrapAt.toISOString(),
+    shoot_day_no: no,
+    shoot_day_total: total,
+  };
 }
 
 export type EventFields = Omit<EventInput, 'area_id'>;
@@ -207,6 +270,9 @@ export function formToFields(state: EventFormState): FieldsResult {
     rrule = formatRule(r);
   }
 
+  const film = filmFields(state, start, end);
+  if (typeof film === 'string') return { ok: false, error: film };
+
   const location = state.location.trim();
   const notes = state.notes.trim();
   return {
@@ -222,6 +288,7 @@ export function formToFields(state: EventFormState): FieldsResult {
       travel_mode: state.travelMode,
       travel_minutes: travel,
       prep_minutes: prep,
+      ...film,
     },
   };
 }

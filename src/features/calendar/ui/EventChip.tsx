@@ -4,6 +4,9 @@ import { colors, fonts, radius, space } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Cloud, Repeat } from '@/shared/ui/icons';
 
+import { FILM_STATUS_LABELS, optionBadge } from '@/features/film/logic';
+import { Hatch } from '@/features/film/Hatch';
+
 import { timeLabel, type CalendarItem } from '../items';
 
 import { openItem } from './openItem';
@@ -20,7 +23,8 @@ type EventChipProps = {
 /** An item in the area color: tinted background, solid left edge (PROMPT.md §7.1 "Farbe des Bereichs"). */
 export function EventChip({ item, compact = false, showTime = true, day, style }: EventChipProps) {
   const cancelled = item.filmStatus === 'cancelled';
-  const label = `${item.title}, ${timeLabel(item, day)}${item.source === 'icloud' ? ', iCloud' : ''}`;
+  const badge = optionBadge(item.filmStatus);
+  const label = `${item.title}, ${timeLabel(item, day)}${badge !== null ? `, ${FILM_STATUS_LABELS[item.filmStatus ?? 'fix']}` : ''}${cancelled ? ', abgesagt' : ''}${item.source === 'icloud' ? ', iCloud' : ''}`;
   return (
     <Pressable
       accessibilityRole="button"
@@ -34,6 +38,7 @@ export function EventChip({ item, compact = false, showTime = true, day, style }
         style,
       ]}
     >
+      {badge !== null && <Hatch color={item.color} />}
       <View style={styles.titleRow}>
         <AppText
           variant={compact ? 'caption' : 'small'}
@@ -42,6 +47,11 @@ export function EventChip({ item, compact = false, showTime = true, day, style }
         >
           {item.title === '' ? 'Ohne Titel' : item.title}
         </AppText>
+        {badge !== null && (
+          <AppText variant="caption" style={[styles.badge, { color: item.color }]}>
+            {badge}
+          </AppText>
+        )}
         {item.recurring && !compact && <Repeat color={colors.textMuted} size={12} />}
         {item.source === 'icloud' && !compact && <Cloud color={colors.textMuted} size={12} />}
       </View>
@@ -74,6 +84,11 @@ const styles = StyleSheet.create({
   },
   cancelled: {
     opacity: 0.5,
+    borderLeftColor: colors.textMuted,
+    backgroundColor: colors.surface2,
+  },
+  badge: {
+    fontFamily: fonts.mono,
   },
   strike: {
     textDecorationLine: 'line-through',

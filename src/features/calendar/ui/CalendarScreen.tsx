@@ -2,6 +2,9 @@
  * Calendar (PROMPT.md §7.2): Tag, 3 Tage, Woche, Monat, Agenda. Swipe or arrows page through
  * periods, "Heute" jumps back. Desktop shortcuts (§7.17): N new, T today, 1–5 view, / search.
  */
+import { useRepos } from '@/data/context';
+import { useData } from '@/data/useData';
+import { passesOnlyFix } from '@/features/film/logic';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
@@ -15,6 +18,7 @@ import { Button } from '@/shared/ui/Button';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { IconButton } from '@/shared/ui/IconButton';
 import { CalendarDays, ChevronLeft, ChevronRight } from '@/shared/ui/icons';
+import { Chip, ChipRow } from '@/shared/ui/Chip';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl';
 import { addDays, type Day } from '@/shared/utils/wallTime';
 
@@ -51,14 +55,23 @@ function useDesktopShortcuts(handlers: Record<string, () => void>) {
 
 export function CalendarScreen() {
   const mode = useModeStore((s) => s.mode);
-  const { view, anchor, setView, setAnchor, goToToday } = useCalendarViewStore();
+  const { view, anchor, onlyFix, setView, setAnchor, setOnlyFix, goToToday } = useCalendarViewStore();
+  const repos = useRepos();
+  const filmAreas = useData(['areas'], ['areas-film'], async () =>
+    (await repos.areas.list()).some((a) => a.film_enabled),
+  );
   const [agendaPages, setAgendaPages] = useState(1);
 
   const days = useMemo(() => {
     if (view !== 'agenda') return visibleDays(view, anchor);
     return Array.from({ length: AGENDA_PAGE_DAYS * agendaPages }, (_, i) => addDays(anchor, i));
   }, [view, anchor, agendaPages]);
-  const { items, error } = useCalendarItems(days, mode);
+  const loaded = useCalendarItems(days, mode);
+  const { error } = loaded;
+  const items = useMemo(
+    () => (onlyFix ? loaded.items.filter((i) => passesOnlyFix(i.filmStatus, true)) : loaded.items),
+    [loaded.items, onlyFix],
+  );
 
   const page = (direction: 1 | -1) => {
     setAgendaPages(1);
@@ -110,6 +123,11 @@ export function CalendarScreen() {
         <Button label="Heute" variant="secondary" onPress={goToToday} />
         <IconButton icon={ChevronRight} accessibilityLabel="Weiter" onPress={() => page(1)} />
       </View>
+      {(filmAreas.data === true || onlyFix) && (
+        <ChipRow>
+          <Chip label="Nur Fix" selected={onlyFix} onPress={() => setOnlyFix(!onlyFix)} />
+        </ChipRow>
+      )}
     </View>
   );
 

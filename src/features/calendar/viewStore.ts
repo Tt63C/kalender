@@ -1,4 +1,7 @@
-/** Calendar view and visible date. The view is persisted (default "Tag"); the date always starts today. */
+/**
+ * Calendar view, visible date and the film filter "nur Fix". View and filter are persisted (default "Tag",
+ * filter off); the date always starts today.
+ */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -10,6 +13,8 @@ import { CALENDAR_VIEWS, DEFAULT_VIEW, type CalendarView } from './views';
 type ViewState = {
   view: CalendarView;
   anchor: Day;
+  onlyFix: boolean;
+  setOnlyFix: (onlyFix: boolean) => void;
   setView: (view: CalendarView) => void;
   setAnchor: (anchor: Day) => void;
   goToToday: () => void;
@@ -20,6 +25,8 @@ export const useCalendarViewStore = create<ViewState>()(
     (set) => ({
       view: DEFAULT_VIEW,
       anchor: today(),
+      onlyFix: false,
+      setOnlyFix: (onlyFix) => set({ onlyFix }),
       setView: (view) => set({ view }),
       setAnchor: (anchor) => set({ anchor }),
       goToToday: () => set({ anchor: today() }),
@@ -27,12 +34,16 @@ export const useCalendarViewStore = create<ViewState>()(
     {
       name: 'calendar-view',
       storage: uiStateStorage,
-      partialize: (s) => ({ view: s.view }),
+      partialize: (s) => ({ view: s.view, onlyFix: s.onlyFix }),
       merge: (persisted, current) => {
-        const view = (persisted as { view?: unknown } | undefined)?.view;
-        return CALENDAR_VIEWS.includes(view as CalendarView)
-          ? { ...current, view: view as CalendarView }
-          : current;
+        const saved = persisted as { view?: unknown; onlyFix?: unknown } | undefined;
+        return {
+          ...current,
+          ...(CALENDAR_VIEWS.includes(saved?.view as CalendarView)
+            ? { view: saved?.view as CalendarView }
+            : {}),
+          ...(typeof saved?.onlyFix === 'boolean' ? { onlyFix: saved.onlyFix } : {}),
+        };
       },
     },
   ),

@@ -59,6 +59,11 @@ async function saveOverlay(
     travel_mode: fields.travel_mode,
     travel_minutes: fields.travel_minutes,
     prep_minutes: fields.prep_minutes,
+    film_status: fields.film_status ?? null,
+    call_at: fields.call_at ?? null,
+    wrap_at: fields.wrap_at ?? null,
+    shoot_day_no: fields.shoot_day_no ?? null,
+    shoot_day_total: fields.shoot_day_total ?? null,
   });
   // Reminders of iCloud events apply to every occurrence, like those of app events.
   const reminders = await repos.reminders.setFor('external_event', externalId, form.reminders);

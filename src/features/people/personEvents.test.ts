@@ -18,6 +18,7 @@ const item = (ref: string, start: string, source: 'app' | 'icloud' = 'app'): Cal
   color: '#fff',
   locationText: null,
   filmStatus: null,
+  film: null,
   readOnly: false,
 });
 

@@ -143,4 +143,37 @@ describe('event repository', () => {
     await undoChanges(ctx, changes);
     expect(await repo.listInRange(RANGE)).toHaveLength(0);
   });
+
+  it('keeps call and wrap at their distance when an event or a series moves', async () => {
+    const { ctx } = testContext();
+    const repo = createEventRepository(ctx);
+    const film = {
+      film_status: 'fix' as const,
+      call_at: '2026-12-07T07:00:00.000Z',
+      wrap_at: '2026-12-07T18:00:00.000Z',
+    };
+    const single = await repo.create(input(film));
+    await repo.move(
+      { eventId: single.id, originalStart: '2026-12-07T08:00:00.000Z' },
+      new Date('2026-12-08T10:00:00Z'),
+      'all',
+    );
+    expect(await repo.get(single.id)).toMatchObject({
+      film_status: 'fix',
+      call_at: '2026-12-08T09:00:00.000Z',
+      wrap_at: '2026-12-08T20:00:00.000Z',
+    });
+    const series = await repo.create(input({ ...film, rrule: 'FREQ=DAILY;COUNT=5' }));
+    // Moving the third occurrence one hour later moves the whole series and its call by one hour.
+    await repo.move(
+      { eventId: series.id, originalStart: '2026-12-09T08:00:00.000Z' },
+      new Date('2026-12-09T09:00:00Z'),
+      'all',
+    );
+    expect(await repo.get(series.id)).toMatchObject({
+      start_at: '2026-12-07T09:00:00.000Z',
+      call_at: '2026-12-07T08:00:00.000Z',
+      wrap_at: '2026-12-07T19:00:00.000Z',
+    });
+  });
 });

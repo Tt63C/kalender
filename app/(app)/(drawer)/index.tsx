@@ -7,6 +7,7 @@ import { useModeStore } from '@/features/areas/modeStore';
 import { AgendaList } from '@/features/calendar/ui/AgendaList';
 import { openNewEvent } from '@/features/calendar/ui/openItem';
 import { CheckinCard } from '@/features/checkin/CheckinCard';
+import { SlateCard } from '@/features/film/SlateCard';
 import { DueCard } from '@/features/lists/DueCard';
 import { useCalendarItems } from '@/features/calendar/useCalendarItems';
 import { MainScreen } from '@/features/navigation/MainScreen';
@@ -35,6 +36,7 @@ export default function TodayScreen() {
 
   return (
     <MainScreen title={greetingFor(now)} eyebrow={timecodeDate(todayDay)}>
+      <SlateCard items={items} now={now} />
       <AgendaList
         days={days}
         items={items}

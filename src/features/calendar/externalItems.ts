@@ -3,6 +3,7 @@
  * or else from the calendar mapping (calendar_mappings.area_id). Pure functions, shared by the
  * EventKit source (iOS) and the mirror source (PC).
  */
+import { filmInfo } from '@/features/film/logic';
 import type { Area } from '@/features/areas/repository';
 import { matchesMode, type Mode } from '@/features/areas/mode';
 import type { Row } from '@/data/types';
@@ -50,6 +51,7 @@ export function externalItems(
     const areaId = resolveAreaId(occ, context.meta, context.mappings);
     const area = areaId === null ? undefined : context.areas.get(areaId);
     if (!matchesMode(area?.scope ?? null, context.mode)) continue;
+    const meta = context.meta.get(occ.externalKey);
     items.push({
       key: `ext:${occ.externalKey}`,
       source: 'icloud',
@@ -63,7 +65,9 @@ export function externalItems(
       areaId,
       color: area?.color ?? UNASSIGNED_COLOR,
       locationText: occ.locationText,
-      filmStatus: context.meta.get(occ.externalKey)?.film_status ?? null,
+      filmStatus: meta?.film_status ?? null,
+      // Overlay rows belong to one occurrence: their times are absolute.
+      film: meta === undefined ? null : filmInfo(meta, occ.start.toISOString(), occ.start),
       readOnly: context.readOnly,
     });
   }

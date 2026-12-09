@@ -9,6 +9,7 @@ import { ActivityIndicator } from 'react-native';
 import { useRepos } from '@/data/context';
 import { useData } from '@/data/useData';
 import type { Area } from '@/features/areas/repository';
+import { filmInfo } from '@/features/film/logic';
 import { eventKitAvailable } from '@/features/ical/eventKit';
 import { parseExternalKey } from '@/features/ical/externalKey';
 import { icloudEventTarget } from '@/features/ical/icloudTarget';
@@ -42,11 +43,13 @@ function Editor({ data }: { data: Loaded & { event: NativeCalendarEvent } }) {
     const occ = toOccurrence(event);
     const mappingAreaId = data.mappings.find((m) => m.ical_calendar_id === event.calendarId)?.area_id ?? null;
     const areaId = data.meta?.area_id ?? mappingAreaId;
+    const start = occ?.start ?? new Date(event.startMs);
     return {
+      mappingAreaId,
       target: icloudEventTarget(repos, event, mappingAreaId),
       areas: data.areas.filter((a) => !a.archived || a.id === areaId),
       initial: externalToForm({
-        start: occ?.start ?? new Date(event.startMs),
+        start,
         end: occ?.end ?? new Date(event.endMs),
         allDay: event.allDay,
         title: event.title,
@@ -58,6 +61,8 @@ function Editor({ data }: { data: Loaded & { event: NativeCalendarEvent } }) {
         travelMinutes: data.meta?.travel_minutes ?? null,
         prepMinutes: data.meta?.prep_minutes ?? null,
         reminders: data.reminders,
+        // Overlay times are absolute for this occurrence.
+        film: data.meta == null ? null : filmInfo(data.meta, start.toISOString(), start),
       }),
     };
   });
@@ -67,6 +72,7 @@ function Editor({ data }: { data: Loaded & { event: NativeCalendarEvent } }) {
       areas={setup.areas}
       target={setup.target}
       isNew={false}
+      defaultAreaId={setup.mappingAreaId}
       notesTarget={{ type: 'external_event', ref: data.event.externalId }}
     />
   );

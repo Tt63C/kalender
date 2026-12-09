@@ -4,6 +4,7 @@
  * - 'following': the chosen occurrence and all later ones (series is split)
  * - 'all':       the whole series
  */
+import { rebaseFilm } from '@/features/film/logic';
 import {
   baseColumns,
   commit,
@@ -43,7 +44,8 @@ export type EventInput = Pick<
   | 'travel_mode'
   | 'travel_minutes'
   | 'prep_minutes'
->;
+> &
+  Partial<Pick<AppEvent, 'film_status' | 'call_at' | 'wrap_at' | 'shoot_day_no' | 'shoot_day_total'>>;
 
 const EVENT_DEFAULTS = {
   exdates: [] as string[],
@@ -62,6 +64,10 @@ export type OccurrenceRef = { eventId: string; originalStart: string };
 
 function shiftIso(iso: string, deltaMs: number): string {
   return new Date(Date.parse(iso) + deltaMs).toISOString();
+}
+
+function shiftNullable(iso: string | null, deltaMs: number): string | null {
+  return iso === null ? null : shiftIso(iso, deltaMs);
 }
 
 export function createEventRepository(ctx: RepoContext) {
@@ -115,7 +121,7 @@ export function createEventRepository(ctx: RepoContext) {
       write(
         'events',
         touched(ctx, series, {
-          ...input,
+          ...rebaseFilm(input, input.start_at, start),
           start_at: start,
           end_at: shiftIso(start, duration),
           exdates: input.rrule === series.rrule ? series.exdates.map((d) => shiftIso(d, shift)) : [],
@@ -187,6 +193,15 @@ export function createEventRepository(ctx: RepoContext) {
         event.rrule === null
           ? new Date(event.end_at)
           : new Date(occStart.getTime() + Date.parse(event.end_at) - Date.parse(event.start_at));
+      // Call and wrap of the moved occurrence, kept at their distance to the new start.
+      const film = rebaseFilm(
+        {
+          call_at: shiftNullable(event.call_at, occStart.getTime() - Date.parse(event.start_at)),
+          wrap_at: shiftNullable(event.wrap_at, occStart.getTime() - Date.parse(event.start_at)),
+        },
+        occStart.toISOString(),
+        newStart.toISOString(),
+      );
       const input: EventInput = {
         area_id: event.area_id,
         title: event.title,
@@ -199,6 +214,10 @@ export function createEventRepository(ctx: RepoContext) {
         travel_mode: event.travel_mode,
         travel_minutes: event.travel_minutes,
         prep_minutes: event.prep_minutes,
+        film_status: event.film_status,
+        shoot_day_no: event.shoot_day_no,
+        shoot_day_total: event.shoot_day_total,
+        ...film,
       };
       return this.update(ref, input, scope);
     },
