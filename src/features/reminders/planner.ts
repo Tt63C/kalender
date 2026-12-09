@@ -23,8 +23,16 @@ export const PLANNING_HORIZON_DAYS = 60;
 export const EVENT_NOTIFICATION_PREFIX = 'event|';
 /** Identifier prefix of habit reminders: `habit|<habitId>|<day>`. */
 export const HABIT_NOTIFICATION_PREFIX = 'habit|';
+/** Identifier prefix of the evening check-in: `checkin-YYYY-MM-DD` (PROMPT.md §7.5). */
+export const CHECKIN_NOTIFICATION_PREFIX = 'checkin-';
+/** Check-ins are planned for today and tomorrow; they use the reserved slots, not the event budget. */
+export const CHECKIN_DAYS = 2;
 /** Notifications this planner owns; others (later phases) are never touched. */
-export const PLANNED_PREFIXES = [EVENT_NOTIFICATION_PREFIX, HABIT_NOTIFICATION_PREFIX] as const;
+export const PLANNED_PREFIXES = [
+  EVENT_NOTIFICATION_PREFIX,
+  HABIT_NOTIFICATION_PREFIX,
+  CHECKIN_NOTIFICATION_PREFIX,
+] as const;
 /**
  * Habit reminders are planned for today and the next two days only, so a handful of habits cannot crowd
  * out event reminders. Opening the app (foreground) plans the following days.
@@ -136,6 +144,28 @@ export function planHabitNotifications(
     }
   }
   return planned;
+}
+
+export type CheckinPlan = { day: Day; fireAt: Date; done: boolean; openHabits: number };
+
+export function checkinBody(openHabits: number): string {
+  if (openHabits === 0) return 'Wie war dein Tag? Kurz bewerten und fertig.';
+  return openHabits === 1
+    ? 'Wie war dein Tag? 1 Habit ist noch offen.'
+    : `Wie war dein Tag? ${openHabits} Habits sind noch offen.`;
+}
+
+/** The evening check-in for each planned day that is not done yet and still ahead. */
+export function planCheckinNotifications(plans: CheckinPlan[], now: Date): PlannedNotification[] {
+  return plans
+    .filter((p) => !p.done && p.fireAt.getTime() > now.getTime())
+    .map((p) => ({
+      identifier: `${CHECKIN_NOTIFICATION_PREFIX}${p.day}`,
+      fireAt: p.fireAt,
+      title: 'Abend-Check-in',
+      body: checkinBody(p.openHabits),
+      url: `/checkin?day=${p.day}`,
+    }));
 }
 
 /** Event and habit notifications together, the next `budget` by time. */

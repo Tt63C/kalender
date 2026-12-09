@@ -2,9 +2,11 @@ import type { Habit } from '@/features/habits/repository';
 import type { HabitLogStatus } from '@/features/habits/streaks';
 
 import {
+  checkinBody,
   diffSchedule,
   HABIT_HORIZON_DAYS,
   mergePlans,
+  planCheckinNotifications,
   planHabitNotifications,
   type PlannedNotification,
 } from './planner';
@@ -88,10 +90,38 @@ describe('habit notifications', () => {
     const diff = diffSchedule(
       [
         { identifier: `habit|${habit().id}|2026-12-01`, signature: 'x' },
-        { identifier: 'checkin-2026-12-09', signature: 'x' },
+        { identifier: 'alarm-2026-12-09', signature: 'x' },
       ],
       merged,
     );
     expect(diff.cancel).toEqual([`habit|${habit().id}|2026-12-01`]);
+  });
+});
+
+describe('check-in notifications', () => {
+  it('plans open check-ins that are still ahead', () => {
+    const planned = planCheckinNotifications(
+      [
+        { day: '2026-12-08', fireAt: new Date('2026-12-08T19:00:00Z'), done: false, openHabits: 0 },
+        { day: '2026-12-09', fireAt: new Date('2026-12-09T19:00:00Z'), done: true, openHabits: 0 },
+        { day: '2026-12-10', fireAt: new Date('2026-12-10T19:00:00Z'), done: false, openHabits: 2 },
+      ],
+      NOW,
+    );
+    expect(planned).toEqual([
+      {
+        identifier: 'checkin-2026-12-10',
+        fireAt: new Date('2026-12-10T19:00:00Z'),
+        title: 'Abend-Check-in',
+        body: 'Wie war dein Tag? 2 Habits sind noch offen.',
+        url: '/checkin?day=2026-12-10',
+      },
+    ]);
+    expect(checkinBody(1)).toBe('Wie war dein Tag? 1 Habit ist noch offen.');
+  });
+
+  it('is owned by the diff like event reminders', () => {
+    const diff = diffSchedule([{ identifier: 'checkin-2026-12-01', signature: 'x' }], []);
+    expect(diff.cancel).toEqual(['checkin-2026-12-01']);
   });
 });

@@ -7,7 +7,9 @@ import { z } from 'zod';
 
 import { commit, write, type ChangeSet, type RepoContext } from '@/data/rows';
 import { stableId } from '@/data/stableId';
+import { DEFAULT_CHECKIN_SETTINGS } from '@/features/checkin/time';
 import { TRAVEL_MODES } from '@/shared/models/enums';
+import { clockTime } from '@/shared/models/tables';
 
 const minutes = z
   .int()
@@ -24,6 +26,16 @@ export const SETTING_DEFINITIONS = {
   },
   /** §7.3: reminders preselected for new appointments (minutes before start). */
   default_reminders: { schema: z.array(minutes).max(10), defaultValue: [15] },
+  /** §7.5: evening check-in window. */
+  checkin: {
+    schema: z.strictObject({
+      enabled: z.boolean(),
+      window_start: clockTime,
+      latest: clockTime,
+      buffer_minutes: z.int().min(0).max(180),
+    }),
+    defaultValue: DEFAULT_CHECKIN_SETTINGS,
+  },
 } as const;
 
 export type SettingKey = keyof typeof SETTING_DEFINITIONS;

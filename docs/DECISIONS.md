@@ -495,3 +495,14 @@ Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem 
   (offen → erledigt → ausgesetzt → offen).
 - **Noch nicht:** Habit-Karte auf „Heute“ und Reaktivierungsfragen gehören zum Morning Hub (Phase 3), der
   Bereichs-Tab „Habits“ kommt mit den Bereichs-Tabs in Schritt 7.
+
+### Abend-Check-in (Schritt 6)
+
+- `computeCheckinTime()`: max(Fensterbeginn, Ende des letzten Termins heute + Puffer), höchstens „spätestens“, auf
+  volle Minuten aufgerundet. Ganztägige und abgesagte Termine zählen nicht; ein Termin über Mitternacht schiebt auf
+  „spätestens“. Standard 20:00 / 23:00 / 30 min, einstellbar (Setting `checkin`, Ein/Aus).
+- Notification `checkin-YYYY-MM-DD` für heute und morgen, nur solange der Tag keinen Check-in hat. Check-ins nutzen
+  die reservierten Plätze (§7.3 Priorität vor Terminen), Termine und Habits teilen sich weiter 50.
+- Eine Zeile pro Tag (id aus dem Datum), „Fertig“ speichert und gilt als erledigt; später änderbar.
+  Die Karte auf „Heute“ erscheint ab Fensterbeginn.
+- Der Abend-Flow mit „Morgen vorbereiten“ (§13.10) bleibt Phase 3.

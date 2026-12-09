@@ -15,12 +15,14 @@ import type { TableName } from '@/shared/models/tables';
 
 import { gatherItems } from './gatherItems';
 import { useNotificationStatusStore, type NotificationPermission } from './notificationStatus';
+import { buildCheckinPlans } from '@/features/checkin/plan';
 import { logsByHabit } from '@/features/habits/repository';
 
 import {
   diffSchedule,
   isPlannedIdentifier,
   mergePlans,
+  planCheckinNotifications,
   planHabitNotifications,
   planNotifications,
   PLANNING_HORIZON_DAYS,
@@ -43,6 +45,8 @@ const RELEVANT_TABLES: TableName[] = [
   'calendar_mappings',
   'habits',
   'habit_logs',
+  'checkins',
+  'settings',
 ];
 const DEBOUNCE_MS = 1_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -66,10 +70,15 @@ async function reschedule(repos: Repositories): Promise<void> {
     repos.reminders.listAll(),
     repos.habits.loadOverview(),
   ]);
-  const planned = mergePlans([
-    planNotifications(items, reminders, now),
-    planHabitNotifications(habitData.habits, logsByHabit(habitData.logs), now),
-  ]);
+  const checkins = planCheckinNotifications(await buildCheckinPlans(repos, now, habitData), now);
+  // Check-ins use the reserved slots; events and habits share the budget.
+  const planned = [
+    ...checkins,
+    ...mergePlans([
+      planNotifications(items, reminders, now),
+      planHabitNotifications(habitData.habits, logsByHabit(habitData.logs), now),
+    ]),
+  ];
 
   let permission = permissionOf(await Notifications.getPermissionsAsync());
   // Ask only once there is something to remind of.
@@ -142,7 +151,7 @@ export function useReminderScheduler(repos: Repositories): void {
 function openUrl(url: unknown): void {
   if (
     typeof url !== 'string' ||
-    !(url.startsWith('/event/') || url.startsWith('/external/') || url.startsWith('/habit/'))
+    !['/event/', '/external/', '/habit/', '/checkin'].some((prefix) => url.startsWith(prefix))
   ) {
     return;
   }

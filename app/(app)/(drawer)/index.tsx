@@ -6,6 +6,7 @@ import { useData } from '@/data/useData';
 import { useModeStore } from '@/features/areas/modeStore';
 import { AgendaList } from '@/features/calendar/ui/AgendaList';
 import { openNewEvent } from '@/features/calendar/ui/openItem';
+import { CheckinCard } from '@/features/checkin/CheckinCard';
 import { useCalendarItems } from '@/features/calendar/useCalendarItems';
 import { MainScreen } from '@/features/navigation/MainScreen';
 import { Button } from '@/shared/ui/Button';
@@ -45,6 +46,7 @@ export default function TodayScreen() {
           />
         }
       />
+      <CheckinCard day={todayDay} now={now} />
       {inboxCount.data !== undefined && inboxCount.data > 0 && (
         <Card title="Inbox">
           <AppText>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform } from 'react-native';
 
 import { AreasCard } from '@/features/areas/AreasCard';
+import { CheckinSettingsCard } from '@/features/checkin/CheckinSettingsCard';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { ExportCard } from '@/features/export/ExportCard';
 import { CalendarMappingCard } from '@/features/ical/CalendarMappingCard';
@@ -47,6 +48,7 @@ export default function SettingsScreen() {
       <CalendarMappingCard />
       <NotificationCard />
       <TravelSettingsCard />
+      <CheckinSettingsCard />
       <SyncCard />
       <ExportCard />
       <Card title="App">
