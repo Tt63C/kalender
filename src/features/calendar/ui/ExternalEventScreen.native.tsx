@@ -61,7 +61,15 @@ function Editor({ data }: { data: Loaded & { event: NativeCalendarEvent } }) {
       }),
     };
   });
-  return <EventForm initial={setup.initial} areas={setup.areas} target={setup.target} isNew={false} />;
+  return (
+    <EventForm
+      initial={setup.initial}
+      areas={setup.areas}
+      target={setup.target}
+      isNew={false}
+      notesTarget={{ type: 'external_event', ref: data.event.externalId }}
+    />
+  );
 }
 
 function EventKitScreen({ externalKey }: { externalKey: string }) {

@@ -15,6 +15,8 @@ import type { Area } from '@/features/areas/repository';
 import { eventKitAvailable } from '@/features/ical/eventKit';
 import { createInIcloud } from '@/features/ical/icloudTarget';
 import { REMINDER_PRESETS, reminderLabel } from '@/features/reminders/repository';
+import { LinkedNotes } from '@/features/notes/LinkedNotes';
+import type { NoteTarget } from '@/features/notes/repository';
 import { useUndoStore } from '@/features/undo/undoStore';
 import { TRAVEL_MODES } from '@/shared/models/enums';
 import { colors, fonts, fontSize, radius, space, touchTarget } from '@/shared/theme';
@@ -278,9 +280,11 @@ type EventFormProps = {
   areas: Area[];
   target: FormTarget;
   isNew: boolean;
+  /** Existing events: what linked notes hang on (§7.11). */
+  notesTarget?: NoteTarget;
 };
 
-export function EventForm({ initial, areas, target, isNew }: EventFormProps) {
+export function EventForm({ initial, areas, target, isNew, notesTarget }: EventFormProps) {
   const repos = useRepos();
   const pushUndo = useUndoStore((s) => s.push);
   // "Standard" = the means of travel from the settings (§13.12), shown on the chip.
@@ -493,6 +497,8 @@ export function EventForm({ initial, areas, target, isNew }: EventFormProps) {
         </View>
       </Card>
 
+      {notesTarget !== undefined && !isNew && <LinkedNotes target={notesTarget} areaId={form.areaId} />}
+
       {error !== null && (
         <AppText style={styles.error} accessibilityLiveRegion="polite">
           {error}
@@ -612,6 +618,7 @@ function EventFormInit({ data, props }: { data: LoadedData; props: EventFormScre
       areas={setup.areas}
       target={setup.target}
       isNew={setup.existing === null}
+      notesTarget={setup.existing === null ? undefined : { type: 'event', ref: setup.existing.event.id }}
     />
   );
 }

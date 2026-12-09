@@ -517,3 +517,15 @@ Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem 
   (gleicher Zeitstempel) und kommt mit ihnen zurück.
 - „Heute“ zeigt offene Punkte, die heute fällig oder überfällig sind, gefiltert nach Modus (Bereich der Liste).
 - Bereichs-Tab „Habits“ zeigt die Habits mit diesem Bereich.
+
+### Notizen (Schritt 8)
+
+- **Markdown ohne neues Paket:** eigener kleiner Parser (`src/shared/markdown/parse.ts`) für Überschriften, Absätze,
+  Listen mit Aufgaben, nummerierte Listen, Zitate, Code, Trennlinie und **fett**, *kursiv*, ~~durch~~, `code`, Links.
+  Darstellung mit nativen Texten (kein WebView, kein HTML). Links öffnen nur `https`, `http`, `mailto`, `tel`.
+- Editor: Schreiben/Vorschau, Leiste (Überschrift, fett, kursiv, Aufzählung, Aufgabe), Enter setzt Listen fort.
+  Aufgaben lassen sich in der Vorschau abhaken. Speichert 0,7 s nach der letzten Eingabe und beim Verlassen; die
+  erste nicht-leere Eingabe legt die Notiz an. Löschen geht in den Papierkorb (mit Rückgängig).
+- Verknüpfung: Bereich (Chips) und Termin, iCloud-Serie (externe ID, wie Erinnerungen) oder Person (aus deren Seite).
+  Termin-Bearbeitung zeigt „Notizen“ mit „Notiz anlegen“; Bereichs-Tab „Notizen & Dateien“ zeigt die Notizen.
+- Suche auf der Notizen-Seite: Titel und Text (LIKE); FTS5 nutzt die globale Suche in Schritt 15.

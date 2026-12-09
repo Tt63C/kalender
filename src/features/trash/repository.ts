@@ -5,6 +5,7 @@
  */
 import { baseColumns, commit, load, write, type ChangeSet, type RepoContext, type Write } from '@/data/rows';
 import type { Row } from '@/data/types';
+import { noteTitle } from '@/features/notes/repository';
 import type { TableName } from '@/shared/models/tables';
 import { formatLongDate } from '@/shared/utils/date';
 
@@ -29,6 +30,7 @@ const SIMPLE_KINDS = {
     title: (r: Row<'lists'>) => r.title,
     children: { table: 'list_items', fk: 'list_id' },
   },
+  note: { table: 'notes', label: 'Notiz', title: (r: Row<'notes'>) => noteTitle(r) },
   list_item: {
     table: 'list_items',
     label: 'Listenpunkt',

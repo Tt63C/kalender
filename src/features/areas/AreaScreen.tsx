@@ -10,13 +10,14 @@ import { openNewEvent } from '@/features/calendar/ui/openItem';
 import { useCalendarItems } from '@/features/calendar/useCalendarItems';
 import { AreaHabits } from '@/features/habits/AreaHabits';
 import { AreaLists } from '@/features/lists/AreaLists';
+import { AreaNotes } from '@/features/notes/AreaNotes';
 import { MainScreen } from '@/features/navigation/MainScreen';
 import { colors } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { IconButton } from '@/shared/ui/IconButton';
-import { CalendarDays, Pencil, StickyNote } from '@/shared/ui/icons';
+import { CalendarDays, Pencil } from '@/shared/ui/icons';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl';
 import { addDays, today } from '@/shared/utils/wallTime';
 
@@ -90,13 +91,7 @@ export function AreaScreen({ areaId }: { areaId: string }) {
         </>
       )}
       {tab === 'lists' && data !== undefined && <AreaLists areaId={areaId} color={data.color} />}
-      {tab === 'notes' && (
-        <EmptyState
-          icon={StickyNote}
-          title="Notizen und Dateien kommen in Phase 2"
-          message="Markdown-Notizen und Anhänge pro Bereich folgen bald."
-        />
-      )}
+      {tab === 'notes' && <AreaNotes areaId={areaId} />}
       {tab === 'habits' && <AreaHabits areaId={areaId} />}
       {area.error !== null && <AppText style={styles.error}>{area.error.message}</AppText>}
     </MainScreen>
