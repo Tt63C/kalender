@@ -64,15 +64,35 @@ export function logMap(logs: HabitLog[]): Map<Day, HabitLogStatus> {
   return new Map(logs.map((l) => [l.day, l.status]));
 }
 
+/** Log maps per habit id. */
+export function logsByHabit(logs: HabitLog[]): Map<string, Map<Day, HabitLogStatus>> {
+  const out = new Map<string, Map<Day, HabitLogStatus>>();
+  for (const l of logs) {
+    const map = out.get(l.habit_id) ?? new Map<Day, HabitLogStatus>();
+    map.set(l.day, l.status);
+    out.set(l.habit_id, map);
+  }
+  return out;
+}
+
 export function createHabitRepository(ctx: RepoContext) {
   const logId = (habitId: string, day: Day) => stableId(ctx.store.userId, 'habit_logs', `${habitId}|${day}`);
 
+  /** Active habits first, then paused ones; each group in creation order. */
+  async function listHabits(): Promise<Habit[]> {
+    const all = await ctx.store.list('habits', { orderBy: { column: 'created_at' } });
+    return [...all.filter((h) => h.active), ...all.filter((h) => !h.active)];
+  }
+
+  function listLogs(fromDay: Day, habitId?: string): Promise<HabitLog[]> {
+    return ctx.store.list('habit_logs', {
+      ...(habitId !== undefined ? { eq: { habit_id: habitId } } : {}),
+      since: { column: 'day', value: fromDay },
+    });
+  }
+
   return {
-    /** Active habits first, then paused ones; each group in creation order. */
-    async list(): Promise<Habit[]> {
-      const all = await ctx.store.list('habits', { orderBy: { column: 'created_at' } });
-      return [...all.filter((h) => h.active), ...all.filter((h) => !h.active)];
-    },
+    list: listHabits,
 
     get(id: string): Promise<Habit | null> {
       return ctx.store.get('habits', id);
@@ -98,13 +118,19 @@ export function createHabitRepository(ctx: RepoContext) {
       return softDelete(ctx, 'habits', [id]);
     },
 
-    /** Logs since `fromDay` (inclusive), all habits or one. */
-    listLogs(fromDay: Day, habitId?: string): Promise<HabitLog[]> {
-      return ctx.store.list('habit_logs', {
-        ...(habitId !== undefined ? { eq: { habit_id: habitId } } : {}),
-        since: { column: 'day', value: fromDay },
-      });
+    /**
+     * All habits with every log since the earliest creation day, grouped per habit (streaks need the
+     * whole history).
+     */
+    async loadOverview(): Promise<{ habits: Habit[]; logs: HabitLog[] }> {
+      const habits = await listHabits();
+      if (habits.length === 0) return { habits, logs: [] };
+      const first = habits.map((h) => dayOf(new Date(h.created_at))).reduce((a, b) => (a < b ? a : b));
+      return { habits, logs: await listLogs(first) };
     },
+
+    /** Logs since `fromDay` (inclusive), all habits or one. */
+    listLogs,
 
     /** Sets or clears (null) the status of one day. Clearing is a soft delete of the log row. */
     async setLog(habitId: string, day: Day, status: HabitLogStatus | null): Promise<ChangeSet> {

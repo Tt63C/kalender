@@ -475,3 +475,23 @@ Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem 
 - **Übergang:** Eine alte verschlüsselte Sitzung wird beim ersten Lesen entschlüsselt, im Klartext gespeichert und ihr
   Schlüssel gelöscht. Wer gerade angemeldet ist, bleibt angemeldet. Ohne Schlüssel (nach einer Neuinstallation)
   muss man sich ein letztes Mal anmelden. `src/features/auth/session-storage.ts`, 5 Tests.
+
+### Habits (Schritt 5)
+
+- **Start:** Ein Habit zählt ab dem Tag, an dem es angelegt wurde (Europe/Berlin). Frühere Tage sind leer.
+- **Fällig:** täglich → jeden Tag, Wochentage → die gewählten Tage, „pro Woche“ → keine festen Tage, die Woche zählt.
+- **Ausgesetzt** (lange drücken) ist eine bewusste Pause: verlängert die Serie nicht und bricht sie nicht.
+  Der heutige Tag bricht nie eine Serie, solange er noch offen ist.
+- **Streng:** ein fälliger Tag ohne Haken → 0. **Joker:** bis zu N verpasste fällige Tage pro ISO-Woche werden
+  automatisch gedeckt (berechnet, nicht gespeichert; N = 1–3). **Wochenziel** und jedes „pro Woche“-Habit: Die Serie
+  zählt Wochen mit erreichtem Ziel; die laufende Woche zählt, sobald das Ziel erreicht ist. Eine angebrochene erste
+  Woche verlangt nur so viele Tage, wie sie noch hatte.
+- **Log-Zeilen:** id = UUID v5 aus (Habit, Tag), damit iPhone und PC dieselbe Zeile schreiben statt an
+  unique(habit_id, day) zu scheitern. Zurücksetzen = Soft Delete der Zeile.
+- **Erinnerungen:** lokal, nur an fälligen, noch nicht eingetragenen Tagen, für heute bis übermorgen
+  (`HABIT_HORIZON_DAYS = 3`), damit Habits die Termin-Erinnerungen nicht verdrängen. Termine und Habits teilen sich
+  die 50 Plätze, Neuplanung bei jedem Öffnen. „Pro Woche“ erinnert nicht mehr, sobald das Wochenziel erreicht ist.
+- **Heatmap:** 26 Wochen, Spalten = Wochen, Zeilen = Mo–So. Tippen trägt einen vergangenen Tag nach
+  (offen → erledigt → ausgesetzt → offen).
+- **Noch nicht:** Habit-Karte auf „Heute“ und Reaktivierungsfragen gehören zum Morning Hub (Phase 3), der
+  Bereichs-Tab „Habits“ kommt mit den Bereichs-Tabs in Schritt 7.

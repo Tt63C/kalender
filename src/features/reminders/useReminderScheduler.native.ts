@@ -15,8 +15,7 @@ import type { TableName } from '@/shared/models/tables';
 
 import { gatherItems } from './gatherItems';
 import { useNotificationStatusStore, type NotificationPermission } from './notificationStatus';
-import { logMap } from '@/features/habits/repository';
-import { addDays, today } from '@/shared/utils/wallTime';
+import { logsByHabit } from '@/features/habits/repository';
 
 import {
   diffSchedule,
@@ -45,8 +44,6 @@ const RELEVANT_TABLES: TableName[] = [
   'habits',
   'habit_logs',
 ];
-/** Logs this far back are enough for the streak line in a habit reminder. */
-const HABIT_LOG_DAYS = 400;
 const DEBOUNCE_MS = 1_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -64,18 +61,14 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
 async function reschedule(repos: Repositories): Promise<void> {
   const now = new Date();
   const range = { start: now, end: new Date(now.getTime() + PLANNING_HORIZON_DAYS * DAY_MS) };
-  const [items, reminders, habits, logs] = await Promise.all([
+  const [items, reminders, habitData] = await Promise.all([
     gatherItems(repos, range),
     repos.reminders.listAll(),
-    repos.habits.list(),
-    repos.habits.listLogs(addDays(today(now), -HABIT_LOG_DAYS)),
+    repos.habits.loadOverview(),
   ]);
-  const logsByHabit = new Map(
-    habits.map((h) => [h.id, logMap(logs.filter((l) => l.habit_id === h.id))] as const),
-  );
   const planned = mergePlans([
     planNotifications(items, reminders, now),
-    planHabitNotifications(habits, logsByHabit, now),
+    planHabitNotifications(habitData.habits, logsByHabit(habitData.logs), now),
   ]);
 
   let permission = permissionOf(await Notifications.getPermissionsAsync());

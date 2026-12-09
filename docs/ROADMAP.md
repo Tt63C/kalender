@@ -38,7 +38,7 @@ Quelle: `PROMPT.md` §10 und §13.13 (Ergänzung 1). Abhaken erst, wenn die Defi
 
 ## Phase 2 – Alltag
 
-- [ ] Habits + Streaks (3 Modi) + Heatmap
+- [x] Habits + Streaks (3 Modi) + Heatmap
 - [ ] Abend-Check-in
 - [ ] Listen & Checklisten
 - [ ] Notizen (Markdown, Volltextsuche)
