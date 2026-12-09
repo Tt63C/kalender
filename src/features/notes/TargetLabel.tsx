@@ -19,7 +19,7 @@ export function TargetLabel({ target }: { target: NoteTarget }) {
   const repos = useRepos();
   const name = useData(['events', 'people'], ['note-target', target.type, target.ref], async () => {
     if (target.type === 'event') return (await repos.events.get(target.ref))?.title ?? null;
-    if (target.type === 'person') return (await repos.ctx.store.get('people', target.ref))?.name ?? null;
+    if (target.type === 'person') return (await repos.people.get(target.ref))?.name ?? null;
     return null;
   });
   const label = name.data !== undefined && name.data !== null && name.data !== '' ? name.data : null;

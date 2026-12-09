@@ -529,3 +529,18 @@ Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem 
 - Verknüpfung: Bereich (Chips) und Termin, iCloud-Serie (externe ID, wie Erinnerungen) oder Person (aus deren Seite).
   Termin-Bearbeitung zeigt „Notizen“ mit „Notiz anlegen“; Bereichs-Tab „Notizen & Dateien“ zeigt die Notizen.
 - Suche auf der Notizen-Seite: Titel und Text (LIKE); FTS5 nutzt die globale Suche in Schritt 15.
+
+### Personen (Schritt 9)
+
+- Import: expo-contacts ~58 `Contact.presentPicker()` (System-Auswahl), danach `contact.getDetails([...])` für Name,
+  Firma, Position, E-Mails, Telefonnummern. Das Lesen braucht die Kontakte-Freigabe (iOS fragt einmal; „ausgewählte
+  Kontakte“ reicht). Das Notizfeld der Kontakte wird nie gelesen (bräuchte ein Apple-Entitlement). Ein zweiter
+  Import desselben Kontakts ergänzt nur neue Nummern/Adressen und überschreibt nichts, was in der App geändert wurde.
+  Doku: https://docs.expo.dev/versions/v58.0.0/sdk/contacts/ und Typen in `node_modules/expo-contacts/build/types/Contact.d.ts`.
+- Schnellaktionen: `tel:`, `mailto:`, `https://wa.me/<Ziffern>`. National geschriebene Nummern („0171 …“) gelten als
+  deutsch (+49), `00…` als international.
+- Verknüpfung mit Terminen über `event_people` (id aus Termin + Person, App-Termine per id, iCloud per Serie). Die
+  Termin-Bearbeitung zeigt „Personen“ (hinzufügen, neu anlegen, aus Kontakten, entfernen). Die Personenseite zeigt je
+  10 kommende und vergangene gemeinsame Termine im Fenster ±365 Tage. Am PC sind iCloud-Termine dort nicht sichtbar
+  (kein EventKit), App-Termine schon.
+- Gelöschte Personen gehen mit ihren Verknüpfungen in den Papierkorb und kommen mit ihnen zurück.

@@ -16,6 +16,7 @@ import { eventKitAvailable } from '@/features/ical/eventKit';
 import { createInIcloud } from '@/features/ical/icloudTarget';
 import { REMINDER_PRESETS, reminderLabel } from '@/features/reminders/repository';
 import { LinkedNotes } from '@/features/notes/LinkedNotes';
+import { LinkedPeople } from '@/features/people/LinkedPeople';
 import type { NoteTarget } from '@/features/notes/repository';
 import { useUndoStore } from '@/features/undo/undoStore';
 import { TRAVEL_MODES } from '@/shared/models/enums';
@@ -497,6 +498,9 @@ export function EventForm({ initial, areas, target, isNew, notesTarget }: EventF
         </View>
       </Card>
 
+      {notesTarget !== undefined && !isNew && notesTarget.type !== 'person' && (
+        <LinkedPeople target={{ type: notesTarget.type, ref: notesTarget.ref }} />
+      )}
       {notesTarget !== undefined && !isNew && <LinkedNotes target={notesTarget} areaId={form.areaId} />}
 
       {error !== null && (

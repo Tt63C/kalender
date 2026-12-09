@@ -8,6 +8,7 @@ import { createHabitRepository } from '@/features/habits/repository';
 import { createInboxRepository } from '@/features/inbox/repository';
 import { createListRepository } from '@/features/lists/repository';
 import { createNoteRepository } from '@/features/notes/repository';
+import { createPeopleRepository } from '@/features/people/repository';
 import { createReminderRepository } from '@/features/reminders/repository';
 import { createSettingsRepository } from '@/features/settings/repository';
 import { createTrashRepository } from '@/features/trash/repository';
@@ -26,6 +27,7 @@ export function createRepositories(ctx: RepoContext) {
     checkins: createCheckinRepository(ctx),
     lists: createListRepository(ctx),
     notes: createNoteRepository(ctx),
+    people: createPeopleRepository(ctx),
     settings: createSettingsRepository(ctx),
     ical: createIcalRepository(ctx),
     trash: createTrashRepository(ctx),

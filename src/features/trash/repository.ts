@@ -31,6 +31,12 @@ const SIMPLE_KINDS = {
     children: { table: 'list_items', fk: 'list_id' },
   },
   note: { table: 'notes', label: 'Notiz', title: (r: Row<'notes'>) => noteTitle(r) },
+  person: {
+    table: 'people',
+    label: 'Person',
+    title: (r: Row<'people'>) => r.name,
+    children: { table: 'event_people', fk: 'person_id' },
+  },
   list_item: {
     table: 'list_items',
     label: 'Listenpunkt',
