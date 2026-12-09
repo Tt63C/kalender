@@ -18,6 +18,7 @@ import { colors, radius, space, touchTarget } from '@/shared/theme';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
 import { Card } from '@/shared/ui/Card';
+import { TomorrowPacking } from '@/features/templates/TomorrowPacking';
 import { FormScreen } from '@/shared/ui/FormScreen';
 import { TextField } from '@/shared/ui/TextField';
 import { formatLongDate } from '@/shared/utils/date';
@@ -103,6 +104,8 @@ function CheckinForm({ day, existing }: { day: Day; existing: Checkin | null }) 
           })}
         </Card>
       )}
+
+      <TomorrowPacking day={day} />
 
       <Card title="Wie war dein Tag?">
         <View style={styles.ratings} accessibilityRole="radiogroup" accessibilityLabel="Bewertung">

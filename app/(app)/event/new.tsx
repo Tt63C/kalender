@@ -9,6 +9,7 @@ export default function NewEventRoute() {
     areaId?: string;
     title?: string;
     inboxId?: string;
+    templateId?: string;
   }>();
   return (
     <EventFormScreen
@@ -17,6 +18,7 @@ export default function NewEventRoute() {
       areaId={params.areaId}
       title={params.title}
       inboxId={params.inboxId}
+      templateId={params.templateId}
     />
   );
 }

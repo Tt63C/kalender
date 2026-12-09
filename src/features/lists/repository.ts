@@ -74,6 +74,14 @@ export function createListRepository(ctx: RepoContext) {
       return rows.sort(bySortOrder);
     },
 
+    /** Checklists attached to one appointment (packing lists, §13.5). */
+    async forTarget(target: ListTarget): Promise<List[]> {
+      const rows = await ctx.store.list('lists', {
+        eq: { target_type: target.type, target_ref: target.ref },
+      });
+      return rows.sort(bySortOrder);
+    },
+
     get(id: string): Promise<List | null> {
       return ctx.store.get('lists', id);
     },

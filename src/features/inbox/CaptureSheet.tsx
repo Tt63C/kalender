@@ -3,6 +3,7 @@
  * (date/time → Termin, "-"/"[]"/"!" → Aufgabe, otherwise Notiz in der Inbox); a chip shows the type and a
  * tap changes it before saving.
  */
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -44,13 +45,14 @@ export function CaptureSheet() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const context = useData(['areas', 'people', 'settings'], ['capture-context'], async () => {
-    const [areas, people, reminders] = await Promise.all([
+  const context = useData(['areas', 'people', 'settings', 'templates'], ['capture-context'], async () => {
+    const [areas, people, reminders, templates] = await Promise.all([
       repos.areas.list(),
       repos.people.list(''),
       repos.settings.get('default_reminders'),
+      repos.templates.list(),
     ]);
-    return { areas, people, reminders };
+    return { areas, people, reminders, templates };
   });
   const areas = useMemo(() => context.data?.areas ?? [], [context.data]);
   const people = useMemo(() => context.data?.people ?? [], [context.data]);
@@ -142,6 +144,24 @@ export function CaptureSheet() {
               {w}
             </AppText>
           ))}
+        </View>
+      )}
+      {(context.data?.templates ?? []).length > 0 && (
+        <View style={styles.preview}>
+          <AppText variant="label" muted>
+            VORLAGEN
+          </AppText>
+          <ChipRow>
+            {(context.data?.templates ?? []).map((t) => (
+              <Chip
+                key={t.id}
+                label={t.title}
+                color={areas.find((a) => a.id === t.area_id)?.color}
+                selected={false}
+                onPress={() => router.replace({ pathname: '/event/new', params: { templateId: t.id } })}
+              />
+            ))}
+          </ChipRow>
         </View>
       )}
       {error !== null && (

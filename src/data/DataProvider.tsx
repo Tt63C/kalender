@@ -3,6 +3,7 @@ import { useEffect, useMemo, type ReactNode } from 'react';
 import { useAttachmentFiles } from '@/features/attachments/useAttachmentFiles';
 import { useReminderScheduler } from '@/features/reminders/useReminderScheduler';
 import { useSyncEngine } from '@/features/sync/useSyncEngine';
+import { useTemplateHabits } from '@/features/templates/useTemplateHabits';
 
 import { RepositoryContext } from './context';
 import { createStore } from './createStore';
@@ -26,6 +27,7 @@ export function DataProvider({ userId, children }: { userId: string; children: R
   useSyncEngine(repos);
   useReminderScheduler(repos);
   useAttachmentFiles(repos);
+  useTemplateHabits(repos);
 
   return <RepositoryContext.Provider value={repos}>{children}</RepositoryContext.Provider>;
 }

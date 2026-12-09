@@ -610,3 +610,20 @@ Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem 
   ersetzt das veraltete `initialRouteName`, siehe `node_modules/expo-router/build/layoutAnchor.js`). Damit liegt „Heute“
   unter dem Sheet, und Schließen führt dorthin zurück. Ohne Anmeldung zeigt die App zuerst den Login (Stack.Protected).
 - Keine Entitlements, keine Extension, kein Siri. Die Anleitung für Kurzbefehle und Back-Tap steht in INSTALL.md §8a.
+
+### Vorlagen und Packlisten (Schritt 14)
+
+- Vorlagen legt nur der Nutzer an: „Als Vorlage speichern“ in jedem bestehenden Termin (übernimmt Dauer, Startzeit,
+  Erinnerungen, Anreise, Vorbereitung, Film-Werte relativ zum Beginn und die Punkte der Packliste) oder „Neue Vorlage“ in den
+  Einstellungen.
+- Verwenden: Vorlagen-Chips im Plus-Sheet öffnen das Termin-Formular mit allen Werten vorbefüllt. Datum und Uhrzeit wählt
+  man dort, „Speichern“ legt den Termin an. Ohne Startzeit gilt die nächste volle Stunde. Ganze Tage (Dauer ein Vielfaches von
+  1440 Minuten, ohne Startzeit) ergeben einen ganztägigen Termin.
+- Beim Anlegen merkt sich der Termin seine Vorlage (`events.template_id`, bei iCloud im Overlay). Hat die Vorlage Punkte,
+  bekommt er eine eigene, frische Checkliste „Packliste“ (`lists.target_type/target_ref`). Jedem Termin lässt sich auch von
+  Hand eine Checkliste anhängen. Packlisten erscheinen nicht unter den Listen des Bereichs.
+- Habit-Verknüpfung: Ist ein Termin aus einer Vorlage mit Habit vorbei (in den letzten 2 Tagen, nicht abgesagt), wird das Habit
+  für dessen Tag abgehakt. Geprüft wird beim Start, beim Zurückkehren in die App und alle 10 Minuten. Hat der Tag schon einen
+  Eintrag (auch einen im Check-in entfernten), bleibt er unangetastet.
+- Der Abend-Check-in zeigt „Packen für morgen“ mit dem Stand jeder Packliste (z. B. „Packliste Drehtag: 3/12“). Den
+  vollständigen Abend-Flow baut Phase 5 (§13.10).

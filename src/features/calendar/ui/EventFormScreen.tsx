@@ -18,6 +18,8 @@ import { REMINDER_PRESETS, reminderLabel } from '@/features/reminders/repository
 import { AttachmentsCard } from '@/features/attachments/AttachmentsCard';
 import { FilmFields, hasFilmData } from '@/features/film/FilmFields';
 import { LinkedNotes } from '@/features/notes/LinkedNotes';
+import { formFromTemplate, templateFromEvent, type Template } from '@/features/templates/logic';
+import { PackingLists } from '@/features/templates/PackingLists';
 import { LinkedPeople } from '@/features/people/LinkedPeople';
 import type { NoteTarget } from '@/features/notes/repository';
 import { useUndoStore } from '@/features/undo/undoStore';
@@ -34,10 +36,11 @@ import { TextField } from '@/shared/ui/TextField';
 import { TimeField } from '@/shared/ui/TimeField';
 import { TimeWheel } from '@/shared/ui/TimeWheel';
 import { ToggleRow } from '@/shared/ui/ToggleRow';
-import { isoWeekday, type Day } from '@/shared/utils/wallTime';
+import { dayOf, isoWeekday, type Day } from '@/shared/utils/wallTime';
 
 import {
   eventToForm,
+  formToFields,
   newEventForm,
   nextFullHour,
   withStart,
@@ -330,6 +333,30 @@ export function EventForm({
     }
   }
 
+  async function saveAsTemplate() {
+    const fields = formToFields(form);
+    if (!fields.ok) {
+      setError(fields.error);
+      return;
+    }
+    const areaId = form.areaId ?? defaultAreaId;
+    if (areaId === null) {
+      setError('Wähle zuerst einen Bereich für die Vorlage.');
+      return;
+    }
+    const checklist: string[] = [];
+    if (notesTarget !== undefined && notesTarget.type !== 'person') {
+      const lists = await repos.lists.forTarget({ type: notesTarget.type, ref: notesTarget.ref });
+      const items = await repos.lists.itemsByList(lists.map((l) => l.id));
+      for (const list of lists) checklist.push(...(items.get(list.id) ?? []).map((i) => i.text));
+    }
+    const created = await repos.templates.create(
+      templateFromEvent(fields.fields, areaId, form.reminders, checklist),
+    );
+    pushUndo('Vorlage gespeichert', created.changes);
+    router.push({ pathname: '/template-edit', params: { id: created.id } });
+  }
+
   const persist = (scope: EditScope) =>
     void run(() => target.save(form, scope), 'Speichern hat nicht geklappt');
   const remove = target.remove;
@@ -516,6 +543,13 @@ export function EventForm({
       </Card>
 
       {notesTarget !== undefined && !isNew && notesTarget.type !== 'person' && (
+        <PackingLists
+          target={{ type: notesTarget.type, ref: notesTarget.ref }}
+          areaId={form.areaId ?? defaultAreaId}
+          color={areas.find((a) => a.id === (form.areaId ?? defaultAreaId))?.color}
+        />
+      )}
+      {notesTarget !== undefined && !isNew && notesTarget.type !== 'person' && (
         <LinkedPeople target={{ type: notesTarget.type, ref: notesTarget.ref }} />
       )}
       {notesTarget !== undefined && !isNew && <LinkedNotes target={notesTarget} areaId={form.areaId} />}
@@ -533,6 +567,14 @@ export function EventForm({
         loading={busy}
         onPress={() => (target.recurring ? setDialog('save') : persist('all'))}
       />
+      {!isNew && (
+        <Button
+          label="Als Vorlage speichern"
+          variant="secondary"
+          disabled={busy}
+          onPress={() => void saveAsTemplate()}
+        />
+      )}
       {remove !== null && (
         <Button
           label="Löschen"
@@ -582,9 +624,16 @@ type EventFormScreenProps = {
   areaId?: string;
   title?: string;
   inboxId?: string;
+  /** New events: start from this template (PROMPT.md §13.4). */
+  templateId?: string;
 };
 
-type LoadedData = { areas: Area[]; event: AppEvent | null; reminders: number[] };
+type LoadedData = {
+  areas: Area[];
+  event: AppEvent | null;
+  reminders: number[];
+  template: Template | null;
+};
 
 function buildSetup(
   data: LoadedData,
@@ -596,6 +645,14 @@ function buildSetup(
     const areaFromMode = areas.find((a) => matchesMode(a.scope, mode)) ?? areas[0];
     const areaId = props.areaId ?? areaFromMode?.id ?? null;
     const start = props.start !== undefined ? new Date(props.start) : nextFullHour(new Date());
+    if (data.template !== null) {
+      const template = data.template;
+      return {
+        areas,
+        existing: null,
+        initial: formFromTemplate(template, props.start !== undefined ? dayOf(start) : null, new Date()),
+      };
+    }
     return {
       areas,
       existing: null,
@@ -632,7 +689,12 @@ function EventFormInit({ data, props }: { data: LoadedData; props: EventFormScre
     const built = buildSetup(data, props, mode);
     const target =
       built.existing === null
-        ? newEventTarget(repos, props.inboxId ?? null, eventKitAvailable ? createInIcloud(repos) : null)
+        ? newEventTarget(
+            repos,
+            props.inboxId ?? null,
+            eventKitAvailable ? createInIcloud(repos) : null,
+            data.template,
+          )
         : appEventTarget(repos, built.existing.event, built.existing.originalStart);
     return { ...built, target };
   });
@@ -652,13 +714,21 @@ export function EventFormScreen(props: EventFormScreenProps) {
   const isNew = props.eventId === undefined;
   const loaded = useData(
     ['events', 'areas', 'reminders', 'settings'],
-    ['event-form', props.eventId ?? 'new'],
+    ['event-form', props.eventId ?? 'new', props.templateId ?? ''],
     async (): Promise<LoadedData> => {
       const [areas, defaultReminders] = await Promise.all([
         repos.areas.list({ includeArchived: true }),
         repos.settings.get('default_reminders'),
       ]);
-      if (props.eventId === undefined) return { areas, event: null, reminders: defaultReminders };
+      if (props.eventId === undefined) {
+        const template = props.templateId === undefined ? null : await repos.templates.get(props.templateId);
+        return {
+          areas,
+          event: null,
+          reminders: defaultReminders,
+          template: template !== null && template.deleted_at === null ? template : null,
+        };
+      }
       const [event, reminders] = await Promise.all([
         repos.events.get(props.eventId),
         repos.reminders.listFor('event', props.eventId),
@@ -667,6 +737,7 @@ export function EventFormScreen(props: EventFormScreenProps) {
         areas,
         event: event !== null && event.deleted_at === null ? event : null,
         reminders: reminders.filter((r) => r.kind === 'notification').map((r) => r.offset_minutes),
+        template: null,
       };
     },
   );

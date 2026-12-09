@@ -40,8 +40,11 @@ describe('templates', () => {
     });
     await applyTemplate(repos, { type: 'event', ref: event.id }, template, AREA);
     expect((await repos.events.get(event.id))?.template_id).toBe(id);
-    const lists = await repos.lists.forArea(AREA);
-    expect(lists).toEqual([]);
+    // The packing list hangs on the appointment, not among the area's lists.
+    expect(await repos.lists.forArea(AREA)).toEqual([]);
+    const [packing] = await repos.lists.forTarget({ type: 'event', ref: event.id });
+    expect(packing?.title).toBe('Packliste');
+    expect((await repos.lists.items(packing?.id ?? '')).map((i) => i.text)).toEqual(['Akkus', 'Karten']);
   });
 
   it('ticks a habit only when the day has no log yet', async () => {

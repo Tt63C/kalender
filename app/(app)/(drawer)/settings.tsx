@@ -11,6 +11,7 @@ import { CalendarMappingCard } from '@/features/ical/CalendarMappingCard';
 import { MainScreen } from '@/features/navigation/MainScreen';
 import { NotificationCard } from '@/features/reminders/NotificationCard';
 import { TravelSettingsCard } from '@/features/settings/TravelSettingsCard';
+import { TemplatesCard } from '@/features/templates/TemplatesCard';
 import { SyncCard } from '@/features/sync/SyncStatus';
 import { AppText } from '@/shared/ui/AppText';
 import { Button } from '@/shared/ui/Button';
@@ -50,6 +51,7 @@ export default function SettingsScreen() {
       <NotificationCard />
       <TravelSettingsCard />
       <CheckinSettingsCard />
+      <TemplatesCard />
       <SyncCard />
       <StorageCard />
       <ExportCard />
