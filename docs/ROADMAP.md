@@ -40,7 +40,7 @@ Quelle: `PROMPT.md` §10 und §13.13 (Ergänzung 1). Abhaken erst, wenn die Defi
 
 - [x] Habits + Streaks (3 Modi) + Heatmap
 - [x] Abend-Check-in
-- [ ] Listen & Checklisten
+- [x] Listen & Checklisten
 - [ ] Notizen (Markdown, Volltextsuche)
 - [ ] Personen (Kontakte-Import, Schnellaktionen)
 - [ ] Dateianhänge + Offline-Vorhaltung

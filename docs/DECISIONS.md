@@ -506,3 +506,14 @@ Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem 
 - Eine Zeile pro Tag (id aus dem Datum), „Fertig“ speichert und gilt als erledigt; später änderbar.
   Die Karte auf „Heute“ erscheint ab Fensterbeginn.
 - Der Abend-Flow mit „Morgen vorbereiten“ (§13.10) bleibt Phase 3.
+
+### Listen (Schritt 7)
+
+- Jeder Bereich hat die Liste „Aufgaben“ mit abgeleiteter id (UUID v5 aus dem Bereich): neu angelegte Bereiche
+  bekommen sie im selben Commit, ältere beim ersten Öffnen des Tabs „Listen“. Sie lässt sich umbenennen, nicht löschen.
+- Sortieren per Ziehen am Griff (eigene `DragList`, react-native-gesture-handler 3 `usePanGesture`, kein neues
+  Paket). Ein Zeile wechselt den Platz, sobald sie die halbe Höhe des Nachbarn überquert. VoiceOver: „Nach oben/unten“.
+- Erledigte Punkte klappen ein, „Erledigte löschen“ geht in den Papierkorb. Eine gelöschte Liste nimmt ihre Punkte mit
+  (gleicher Zeitstempel) und kommt mit ihnen zurück.
+- „Heute“ zeigt offene Punkte, die heute fällig oder überfällig sind, gefiltert nach Modus (Bereich der Liste).
+- Bereichs-Tab „Habits“ zeigt die Habits mit diesem Bereich.

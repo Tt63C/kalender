@@ -5,6 +5,7 @@
  */
 import { baseColumns, commit, load, write, type ChangeSet, type RepoContext, type Write } from '@/data/rows';
 import type { Row } from '@/data/types';
+import type { TableName } from '@/shared/models/tables';
 import { formatLongDate } from '@/shared/utils/date';
 
 import { icloudSnapshotSchema, snapshotDetail, type IcloudSnapshot } from './icloudSnapshot';
@@ -12,14 +13,32 @@ import { icloudSnapshotSchema, snapshotDetail, type IcloudSnapshot } from './icl
 export const TRASH_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+type Relation = { table: TableName; fk: string };
+
 /**
- * Rows that come back alone (no dependent rows): the kind, its table, how it is named in the list.
- * Phase 2 tables join here as their screens arrive.
+ * App rows in the trash: the kind, its table and how it is named in the list.
+ * - `children`: rows deleted together with it (same deleted_at) come back and go with it.
+ * - `parent`: such a row is hidden while it was deleted together with its parent.
  */
 const SIMPLE_KINDS = {
   inbox: { table: 'inbox_items', label: 'Inbox', title: (r: Row<'inbox_items'>) => r.text },
   habit: { table: 'habits', label: 'Habit', title: (r: Row<'habits'>) => r.title },
-} as const;
+  list: {
+    table: 'lists',
+    label: 'Liste',
+    title: (r: Row<'lists'>) => r.title,
+    children: { table: 'list_items', fk: 'list_id' },
+  },
+  list_item: {
+    table: 'list_items',
+    label: 'Listenpunkt',
+    title: (r: Row<'list_items'>) => r.text,
+    parent: { table: 'lists', fk: 'list_id' },
+  },
+} as const satisfies Record<
+  string,
+  { table: TableName; label: string; title: (r: never) => string; children?: Relation; parent?: Relation }
+>;
 
 type SimpleKind = keyof typeof SIMPLE_KINDS;
 
@@ -52,6 +71,27 @@ export function createTrashRepository(ctx: RepoContext) {
     return rows.filter((r) => r.deleted_at === deletedAt);
   }
 
+  type AnyRow = Row<TableName> & Record<string, unknown>;
+
+  /** Rows deleted together with `row` (same deleted_at) through the kind's `children` relation. */
+  async function childrenOf(kind: SimpleKind, row: AnyRow): Promise<{ table: TableName; rows: AnyRow[] }> {
+    const config = SIMPLE_KINDS[kind] as { children?: Relation };
+    if (config.children === undefined || row.deleted_at === null)
+      return { table: SIMPLE_KINDS[kind].table, rows: [] };
+    const { table, fk } = config.children;
+    const rows = (await ctx.store.list(table, { eq: { [fk]: row.id }, deleted: 'only' })) as AnyRow[];
+    return { table, rows: rows.filter((r) => r.deleted_at === row.deleted_at) };
+  }
+
+  async function hiddenWithParent(kind: SimpleKind, row: AnyRow): Promise<boolean> {
+    const config = SIMPLE_KINDS[kind] as { parent?: Relation };
+    if (config.parent === undefined) return false;
+    const parentId = row[config.parent.fk];
+    if (typeof parentId !== 'string') return false;
+    const parent = await ctx.store.get(config.parent.table, parentId);
+    return parent !== null && parent.deleted_at !== null && parent.deleted_at === row.deleted_at;
+  }
+
   return {
     async list(): Promise<TrashItem[]> {
       const since = { column: 'deleted_at', value: cutoff() };
@@ -60,11 +100,13 @@ export function createTrashRepository(ctx: RepoContext) {
         ctx.store.list('trash_external', { since: { column: 'created_at', value: cutoff() } }),
         ...(Object.keys(SIMPLE_KINDS) as SimpleKind[]).map(async (kind) => {
           const { table, label, title } = SIMPLE_KINDS[kind];
-          const rows = (await ctx.store.list(table, { deleted: 'only', since })) as Row<typeof table>[];
+          const all = (await ctx.store.list(table, { deleted: 'only', since })) as AnyRow[];
+          const hidden = await Promise.all(all.map((r) => hiddenWithParent(kind, r)));
+          const rows = all.filter((_, i) => !hidden[i]);
           return rows.map((r): TrashItem => ({
             kind,
             id: r.id,
-            title: (title as (row: Row<typeof table>) => string)(r),
+            title: (title as (row: AnyRow) => string)(r),
             detail: label,
             deletedAt: r.deleted_at ?? r.updated_at,
           }));
@@ -116,8 +158,12 @@ export function createTrashRepository(ctx: RepoContext) {
       const ts = ctx.now().toISOString();
       if (kind !== 'event') {
         const { table } = SIMPLE_KINDS[kind];
-        const row = await load(ctx, table, id);
-        return commit(ctx, [write(table, { ...row, deleted_at: null, updated_at: ts })]);
+        const row = (await load(ctx, table, id)) as AnyRow;
+        const children = await childrenOf(kind, row);
+        return commit(ctx, [
+          write(table, { ...row, deleted_at: null, updated_at: ts }),
+          ...children.rows.map((c) => write(children.table, { ...c, deleted_at: null, updated_at: ts })),
+        ]);
       }
       const event = await load(ctx, 'events', id);
       const reminders = event.deleted_at === null ? [] : await eventReminders(id, event.deleted_at);
@@ -139,7 +185,12 @@ export function createTrashRepository(ctx: RepoContext) {
         writes.push(...reminders.map((r) => write('reminders', { ...r, deleted_at: gone, updated_at: ts })));
       } else if (kind !== 'icloud') {
         const { table } = SIMPLE_KINDS[kind];
-        writes.push(write(table, { ...(await load(ctx, table, id)), deleted_at: gone, updated_at: ts }));
+        const row = (await load(ctx, table, id)) as AnyRow;
+        const children = await childrenOf(kind, row);
+        writes.push(write(table, { ...row, deleted_at: gone, updated_at: ts }));
+        writes.push(
+          ...children.rows.map((c) => write(children.table, { ...c, deleted_at: gone, updated_at: ts })),
+        );
       } else {
         writes.push(
           write('trash_external', {

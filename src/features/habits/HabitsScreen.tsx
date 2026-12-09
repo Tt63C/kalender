@@ -92,7 +92,7 @@ export function CheckButton({
   );
 }
 
-function HabitRow({
+export function HabitRow({
   habit,
   logs,
   todayDay,

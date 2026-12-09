@@ -6,6 +6,7 @@ import { createEventRepository } from '@/features/calendar/eventsRepository';
 import { createCheckinRepository } from '@/features/checkin/repository';
 import { createHabitRepository } from '@/features/habits/repository';
 import { createInboxRepository } from '@/features/inbox/repository';
+import { createListRepository } from '@/features/lists/repository';
 import { createReminderRepository } from '@/features/reminders/repository';
 import { createSettingsRepository } from '@/features/settings/repository';
 import { createTrashRepository } from '@/features/trash/repository';
@@ -22,6 +23,7 @@ export function createRepositories(ctx: RepoContext) {
     inbox: createInboxRepository(ctx),
     habits: createHabitRepository(ctx),
     checkins: createCheckinRepository(ctx),
+    lists: createListRepository(ctx),
     settings: createSettingsRepository(ctx),
     ical: createIcalRepository(ctx),
     trash: createTrashRepository(ctx),

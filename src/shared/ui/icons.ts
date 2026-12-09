@@ -42,6 +42,7 @@ export { default as Film } from 'lucide-react-native/icons/film';
 export { default as FolderOpen } from 'lucide-react-native/icons/folder-open';
 export { default as Footprints } from 'lucide-react-native/icons/footprints';
 export { default as GraduationCap } from 'lucide-react-native/icons/graduation-cap';
+export { default as GripVertical } from 'lucide-react-native/icons/grip-vertical';
 export { default as Heart } from 'lucide-react-native/icons/heart';
 export { default as House } from 'lucide-react-native/icons/house';
 export { default as Inbox } from 'lucide-react-native/icons/inbox';

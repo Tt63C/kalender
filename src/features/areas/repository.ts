@@ -3,6 +3,7 @@
  */
 import { baseColumns, commit, load, touched, write, type ChangeSet, type RepoContext } from '@/data/rows';
 import type { Row } from '@/data/types';
+import { taskListRow } from '@/features/lists/repository';
 
 import { defaultAreas } from './defaults';
 
@@ -32,7 +33,11 @@ export function createAreaRepository(ctx: RepoContext) {
         sort_order: sortOrder,
         archived: false,
       };
-      return { id: row.id, changes: await commit(ctx, [write('areas', row)]) };
+      // §13.2: every area gets its list "Aufgaben".
+      return {
+        id: row.id,
+        changes: await commit(ctx, [write('areas', row), write('lists', taskListRow(ctx, row.id))]),
+      };
     },
 
     async update(id: string, patch: Partial<AreaInput>): Promise<ChangeSet> {
@@ -64,10 +69,11 @@ export function createAreaRepository(ctx: RepoContext) {
     async ensureDefaults(): Promise<boolean> {
       const any = await ctx.store.list('areas', { deleted: 'include', limit: 1 });
       if (any.length > 0) return false;
-      await commit(
-        ctx,
-        defaultAreas(ctx.store.userId).map((a) => write('areas', a)),
-      );
+      const areas = defaultAreas(ctx.store.userId);
+      await commit(ctx, [
+        ...areas.map((a) => write('areas', a)),
+        ...areas.map((a) => write('lists', taskListRow(ctx, a.id))),
+      ]);
       return true;
     },
   };
