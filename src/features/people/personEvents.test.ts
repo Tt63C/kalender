@@ -19,6 +19,7 @@ const item = (ref: string, start: string, source: 'app' | 'icloud' = 'app'): Cal
   locationText: null,
   filmStatus: null,
   film: null,
+  templateId: null,
   readOnly: false,
 });
 

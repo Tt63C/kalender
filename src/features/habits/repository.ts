@@ -133,6 +133,18 @@ export function createHabitRepository(ctx: RepoContext) {
     listLogs,
 
     /** Sets or clears (null) the status of one day. Clearing is a soft delete of the log row. */
+    /**
+     * Ticks a habit from a template appointment (PROMPT.md §13.4) unless the day already has a log, also a
+     * removed one: what the user corrected in the check-in stays.
+     */
+    async autoTick(habitId: string, day: Day): Promise<ChangeSet> {
+      const id = logId(habitId, day);
+      if ((await ctx.store.get('habit_logs', id)) !== null) return { entries: [] };
+      return commit(ctx, [
+        write('habit_logs', { ...baseColumns(ctx), id, habit_id: habitId, day, status: 'done' }),
+      ]);
+    },
+
     async setLog(habitId: string, day: Day, status: HabitLogStatus | null): Promise<ChangeSet> {
       const id = logId(habitId, day);
       const existing = await ctx.store.get('habit_logs', id);

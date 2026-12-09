@@ -12,6 +12,7 @@ import { createNoteRepository } from '@/features/notes/repository';
 import { createPeopleRepository } from '@/features/people/repository';
 import { createReminderRepository } from '@/features/reminders/repository';
 import { createSettingsRepository } from '@/features/settings/repository';
+import { createTemplateRepository } from '@/features/templates/repository';
 import { createTrashRepository } from '@/features/trash/repository';
 
 import type { DataStore } from './DataStore';
@@ -30,6 +31,7 @@ export function createRepositories(ctx: RepoContext) {
     notes: createNoteRepository(ctx),
     people: createPeopleRepository(ctx),
     attachments: createAttachmentRepository(ctx),
+    templates: createTemplateRepository(ctx),
     settings: createSettingsRepository(ctx),
     ical: createIcalRepository(ctx),
     trash: createTrashRepository(ctx),

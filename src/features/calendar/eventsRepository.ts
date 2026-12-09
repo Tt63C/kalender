@@ -45,7 +45,9 @@ export type EventInput = Pick<
   | 'travel_minutes'
   | 'prep_minutes'
 > &
-  Partial<Pick<AppEvent, 'film_status' | 'call_at' | 'wrap_at' | 'shoot_day_no' | 'shoot_day_total'>>;
+  Partial<
+    Pick<AppEvent, 'film_status' | 'call_at' | 'wrap_at' | 'shoot_day_no' | 'shoot_day_total' | 'template_id'>
+  >;
 
 const EVENT_DEFAULTS = {
   exdates: [] as string[],
@@ -183,6 +185,11 @@ export function createEventRepository(ctx: RepoContext) {
       if (truncated === null) return deleteWithReminders(event);
       const { before } = splitExdates(event.exdates, occStart);
       return commit(ctx, [write('events', touched(ctx, event, { rrule: truncated, exdates: before }))]);
+    },
+
+    async setTemplate(id: string, templateId: string | null): Promise<ChangeSet> {
+      const event = await load(ctx, 'events', id);
+      return commit(ctx, [write('events', touched(ctx, event, { template_id: templateId }))]);
     },
 
     /** Moves a single event or the whole series by drag (keeps duration). */

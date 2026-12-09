@@ -31,6 +31,8 @@ export type CalendarItem = {
   filmStatus: (typeof FILM_STATUSES)[number] | null;
   /** Call, wrap and shoot day of this occurrence (film module), null without film data. */
   film: FilmInfo | null;
+  /** Template the appointment was created from (habit link, §13.4). */
+  templateId: string | null;
   /** iCloud events on the PC (mirror): shown, but not editable. */
   readOnly: boolean;
 };
@@ -75,6 +77,7 @@ export function appEventItems(
         locationText: event.location_text,
         filmStatus: event.film_status,
         film: filmInfo(event, event.start_at, occ.start),
+        templateId: event.template_id,
         readOnly: false,
       });
     }

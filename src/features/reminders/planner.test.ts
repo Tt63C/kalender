@@ -27,6 +27,7 @@ function item(overrides: Partial<CalendarItem> = {}): CalendarItem {
     locationText: 'Offenbach',
     filmStatus: null,
     film: null,
+    templateId: null,
     readOnly: false,
     ...overrides,
   };

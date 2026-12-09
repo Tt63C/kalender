@@ -6,6 +6,9 @@
 import { mergeChanges, type ChangeSet } from '@/data/rows';
 import type { Repositories } from '@/data/repositories';
 
+import { applyTemplate } from '@/features/templates/apply';
+import type { Template } from '@/features/templates/logic';
+
 import type { EventFormState } from './eventForm';
 import { formToFields, formToInput } from './eventForm';
 import type { AppEvent, EditScope } from './eventsRepository';
@@ -39,6 +42,7 @@ export function newEventTarget(
   repos: Repositories,
   inboxId: string | null,
   createInIcloud: ((form: EventFormState, calendarId: string) => Promise<SaveResult>) | null,
+  template: Pick<Template, 'id' | 'area_id' | 'checklist_items'> | null = null,
 ): FormTarget {
   return {
     recurring: false,
@@ -61,6 +65,10 @@ export function newEventTarget(
           undoable: true,
           created: { type: 'event', ref: created.id },
         };
+      }
+      if (template !== null && saved.created !== undefined) {
+        const applied = await applyTemplate(repos, saved.created, template, result.input.area_id);
+        saved = { ...saved, changes: mergeChanges(saved.changes, applied) };
       }
       if (inboxId !== null) {
         saved = { ...saved, changes: mergeChanges(saved.changes, await repos.inbox.markProcessed(inboxId)) };

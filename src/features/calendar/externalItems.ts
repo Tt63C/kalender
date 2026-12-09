@@ -68,6 +68,7 @@ export function externalItems(
       filmStatus: meta?.film_status ?? null,
       // Overlay rows belong to one occurrence: their times are absolute.
       film: meta === undefined ? null : filmInfo(meta, occ.start.toISOString(), occ.start),
+      templateId: meta?.template_id ?? null,
       readOnly: context.readOnly,
     });
   }
