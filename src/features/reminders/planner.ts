@@ -1,13 +1,15 @@
 /**
- * Which local notifications to schedule (PROMPT.md §7.3). iOS keeps at most 64 pending local
- * notifications; events get EVENT_NOTIFICATION_BUDGET of them, the rest is reserved for later phases
- * (Smart-Wake fallback, check-in, morning/evening – they have priority). Always the next due ones;
- * the plan is recomputed on app start, after every sync and every change.
+ * Which local notifications to schedule (PROMPT.md §7.3, §7.6). iOS keeps at most 64 pending local
+ * notifications; event and habit reminders share EVENT_NOTIFICATION_BUDGET of them, the rest is reserved
+ * (check-in, Smart-Wake fallback, morning/evening – they have priority). Always the next due ones;
+ * the plan is recomputed on app start, foreground, after every sync and every change.
  */
 import type { CalendarItem } from '@/features/calendar/items';
 import { formatTime } from '@/features/calendar/items';
 import { parseExternalKey } from '@/features/ical/externalKey';
-import { dayOf, today } from '@/shared/utils/wallTime';
+import { habitRules, type Habit } from '@/features/habits/repository';
+import { computeStreak, isDueDay, weeklyProgress, type LogMap } from '@/features/habits/streaks';
+import { addDays, atLocalTime, dayOf, startOfWeek, today, type Day } from '@/shared/utils/wallTime';
 
 import type { Reminder } from './repository';
 
@@ -17,8 +19,21 @@ export const RESERVED_NOTIFICATIONS = 14;
 export const EVENT_NOTIFICATION_BUDGET = IOS_NOTIFICATION_LIMIT - RESERVED_NOTIFICATIONS;
 /** How far ahead occurrences are looked at (covers "1 Tag vorher" and long custom offsets). */
 export const PLANNING_HORIZON_DAYS = 60;
-/** Identifier prefix of event notifications – others (later phases) are never touched. */
+/** Identifier prefix of event notifications. */
 export const EVENT_NOTIFICATION_PREFIX = 'event|';
+/** Identifier prefix of habit reminders: `habit|<habitId>|<day>`. */
+export const HABIT_NOTIFICATION_PREFIX = 'habit|';
+/** Notifications this planner owns; others (later phases) are never touched. */
+export const PLANNED_PREFIXES = [EVENT_NOTIFICATION_PREFIX, HABIT_NOTIFICATION_PREFIX] as const;
+/**
+ * Habit reminders are planned for today and the next two days only, so a handful of habits cannot crowd
+ * out event reminders. Opening the app (foreground) plans the following days.
+ */
+export const HABIT_HORIZON_DAYS = 3;
+
+export function isPlannedIdentifier(identifier: string): boolean {
+  return PLANNED_PREFIXES.some((p) => identifier.startsWith(p));
+}
 
 export type PlannedNotification = {
   identifier: string;
@@ -72,6 +87,68 @@ export function notificationBody(item: CalendarItem, offsetMinutes: number, fire
   return `${leadText(offsetMinutes)} · ${day}${when}${place}`;
 }
 
+function habitBody(habit: Habit, logs: LogMap, day: Day): string {
+  const streak = computeStreak(habitRules(habit), logs, day);
+  if (streak.current === 0) return 'Heute abhaken';
+  const unit =
+    streak.unit === 'days'
+      ? streak.current === 1
+        ? 'Tag'
+        : 'Tage'
+      : streak.current === 1
+        ? 'Woche'
+        : 'Wochen';
+  return `Serie: ${streak.current} ${unit} · heute abhaken`;
+}
+
+/**
+ * Reminders for active habits with a reminder time, on due days not logged yet (any status) within
+ * HABIT_HORIZON_DAYS. "X-mal pro Woche" habits stop reminding once the week's target is reached.
+ */
+export function planHabitNotifications(
+  habits: Habit[],
+  logsByHabit: ReadonlyMap<string, LogMap>,
+  now: Date,
+): PlannedNotification[] {
+  const planned: PlannedNotification[] = [];
+  const first = today(now);
+  for (const habit of habits) {
+    if (!habit.active || habit.deleted_at !== null || habit.reminder_time === null) continue;
+    const rules = habitRules(habit);
+    const logs = logsByHabit.get(habit.id) ?? new Map<Day, never>();
+    const [h, m] = habit.reminder_time.split(':').map(Number);
+    for (let i = 0; i < HABIT_HORIZON_DAYS; i += 1) {
+      const day = addDays(first, i);
+      if (day < rules.startDay || !isDueDay(rules, day) || logs.has(day)) continue;
+      if (habit.schedule_type === 'times_per_week') {
+        const { done, target } = weeklyProgress(rules, logs, day);
+        if (done >= target && startOfWeek(day) === startOfWeek(first)) continue;
+      }
+      const fireAt = atLocalTime(day, h ?? 0, m ?? 0);
+      if (fireAt.getTime() <= now.getTime()) continue;
+      planned.push({
+        identifier: `${HABIT_NOTIFICATION_PREFIX}${habit.id}|${day}`,
+        fireAt,
+        title: habit.title,
+        body: habitBody(habit, logs, day),
+        url: `/habit/${encodeURIComponent(habit.id)}`,
+      });
+    }
+  }
+  return planned;
+}
+
+/** Event and habit notifications together, the next `budget` by time. */
+export function mergePlans(
+  plans: PlannedNotification[][],
+  budget = EVENT_NOTIFICATION_BUDGET,
+): PlannedNotification[] {
+  return plans
+    .flat()
+    .sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime() || a.identifier.localeCompare(b.identifier))
+    .slice(0, budget);
+}
+
 export function planNotifications(
   items: CalendarItem[],
   reminders: Reminder[],
@@ -100,9 +177,7 @@ export function planNotifications(
       });
     }
   }
-  return planned
-    .sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime() || a.identifier.localeCompare(b.identifier))
-    .slice(0, budget);
+  return mergePlans([planned], budget);
 }
 
 /** A scheduled notification as read back from iOS (identifier + what we stored in data). */
@@ -117,7 +192,7 @@ export function diffSchedule(
   scheduled: ScheduledNotification[],
   planned: PlannedNotification[],
 ): { cancel: string[]; schedule: PlannedNotification[] } {
-  const ours = scheduled.filter((s) => s.identifier.startsWith(EVENT_NOTIFICATION_PREFIX));
+  const ours = scheduled.filter((s) => isPlannedIdentifier(s.identifier));
   const current = new Map(ours.map((s) => [s.identifier, s.signature]));
   const wanted = new Map(planned.map((p) => [p.identifier, p]));
   const cancel = ours

@@ -15,9 +15,14 @@ import type { TableName } from '@/shared/models/tables';
 
 import { gatherItems } from './gatherItems';
 import { useNotificationStatusStore, type NotificationPermission } from './notificationStatus';
+import { logMap } from '@/features/habits/repository';
+import { addDays, today } from '@/shared/utils/wallTime';
+
 import {
   diffSchedule,
-  EVENT_NOTIFICATION_PREFIX,
+  isPlannedIdentifier,
+  mergePlans,
+  planHabitNotifications,
   planNotifications,
   PLANNING_HORIZON_DAYS,
   signatureOf,
@@ -32,7 +37,16 @@ Notifications.setNotificationHandler({
   }),
 });
 
-const RELEVANT_TABLES: TableName[] = ['events', 'reminders', 'external_event_meta', 'calendar_mappings'];
+const RELEVANT_TABLES: TableName[] = [
+  'events',
+  'reminders',
+  'external_event_meta',
+  'calendar_mappings',
+  'habits',
+  'habit_logs',
+];
+/** Logs this far back are enough for the streak line in a habit reminder. */
+const HABIT_LOG_DAYS = 400;
 const DEBOUNCE_MS = 1_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -50,8 +64,19 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
 async function reschedule(repos: Repositories): Promise<void> {
   const now = new Date();
   const range = { start: now, end: new Date(now.getTime() + PLANNING_HORIZON_DAYS * DAY_MS) };
-  const [items, reminders] = await Promise.all([gatherItems(repos, range), repos.reminders.listAll()]);
-  const planned = planNotifications(items, reminders, now);
+  const [items, reminders, habits, logs] = await Promise.all([
+    gatherItems(repos, range),
+    repos.reminders.listAll(),
+    repos.habits.list(),
+    repos.habits.listLogs(addDays(today(now), -HABIT_LOG_DAYS)),
+  ]);
+  const logsByHabit = new Map(
+    habits.map((h) => [h.id, logMap(logs.filter((l) => l.habit_id === h.id))] as const),
+  );
+  const planned = mergePlans([
+    planNotifications(items, reminders, now),
+    planHabitNotifications(habits, logsByHabit, now),
+  ]);
 
   let permission = permissionOf(await Notifications.getPermissionsAsync());
   // Ask only once there is something to remind of.
@@ -79,7 +104,7 @@ async function reschedule(repos: Repositories): Promise<void> {
   }
   useNotificationStatusStore.setState({
     scheduled:
-      scheduled.filter((s) => s.identifier.startsWith(EVENT_NOTIFICATION_PREFIX)).length -
+      scheduled.filter((s) => isPlannedIdentifier(s.identifier)).length -
       diff.cancel.length +
       diff.schedule.length,
     lastError: null,
@@ -122,7 +147,12 @@ export function useReminderScheduler(repos: Repositories): void {
 }
 
 function openUrl(url: unknown): void {
-  if (typeof url !== 'string' || !(url.startsWith('/event/') || url.startsWith('/external/'))) return;
+  if (
+    typeof url !== 'string' ||
+    !(url.startsWith('/event/') || url.startsWith('/external/') || url.startsWith('/habit/'))
+  ) {
+    return;
+  }
   router.push(url as Parameters<typeof router.push>[0]);
 }
 

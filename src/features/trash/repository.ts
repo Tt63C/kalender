@@ -12,7 +12,18 @@ import { icloudSnapshotSchema, snapshotDetail, type IcloudSnapshot } from './icl
 export const TRASH_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type TrashKind = 'event' | 'inbox' | 'icloud';
+/**
+ * Rows that come back alone (no dependent rows): the kind, its table, how it is named in the list.
+ * Phase 2 tables join here as their screens arrive.
+ */
+const SIMPLE_KINDS = {
+  inbox: { table: 'inbox_items', label: 'Inbox', title: (r: Row<'inbox_items'>) => r.text },
+  habit: { table: 'habits', label: 'Habit', title: (r: Row<'habits'>) => r.title },
+} as const;
+
+type SimpleKind = keyof typeof SIMPLE_KINDS;
+
+export type TrashKind = 'event' | 'icloud' | SimpleKind;
 
 export type TrashItem = {
   kind: TrashKind;
@@ -44,10 +55,20 @@ export function createTrashRepository(ctx: RepoContext) {
   return {
     async list(): Promise<TrashItem[]> {
       const since = { column: 'deleted_at', value: cutoff() };
-      const [events, inbox, external] = await Promise.all([
+      const [events, external, ...simple] = await Promise.all([
         ctx.store.list('events', { deleted: 'only', since }),
-        ctx.store.list('inbox_items', { deleted: 'only', since }),
         ctx.store.list('trash_external', { since: { column: 'created_at', value: cutoff() } }),
+        ...(Object.keys(SIMPLE_KINDS) as SimpleKind[]).map(async (kind) => {
+          const { table, label, title } = SIMPLE_KINDS[kind];
+          const rows = (await ctx.store.list(table, { deleted: 'only', since })) as Row<typeof table>[];
+          return rows.map((r): TrashItem => ({
+            kind,
+            id: r.id,
+            title: (title as (row: Row<typeof table>) => string)(r),
+            detail: label,
+            deletedAt: r.deleted_at ?? r.updated_at,
+          }));
+        }),
       ]);
       const items: TrashItem[] = [
         ...events.map((e) => ({
@@ -57,13 +78,7 @@ export function createTrashRepository(ctx: RepoContext) {
           detail: `Termin · ${formatLongDate(new Date(e.start_at))}${e.rrule !== null ? ' · Serie' : ''}`,
           deletedAt: e.deleted_at ?? e.updated_at,
         })),
-        ...inbox.map((i) => ({
-          kind: 'inbox' as const,
-          id: i.id,
-          title: i.text,
-          detail: 'Inbox',
-          deletedAt: i.deleted_at ?? i.updated_at,
-        })),
+        ...simple.flat(),
         ...external.flatMap((t) => {
           const snapshot = parseSnapshot(t);
           if (snapshot === null) return [];
@@ -96,12 +111,13 @@ export function createTrashRepository(ctx: RepoContext) {
       return { id: row.id, changes: await commit(ctx, [write('trash_external', row), ...extra]) };
     },
 
-    /** Brings back an app event or inbox entry (iCloud: see restoreIcloud in ical/icloudTrash). */
+    /** Brings back an app row (iCloud: see restoreIcloudEvent in ical/icloudTrash). */
     async restore(kind: Exclude<TrashKind, 'icloud'>, id: string): Promise<ChangeSet> {
       const ts = ctx.now().toISOString();
-      if (kind === 'inbox') {
-        const item = await load(ctx, 'inbox_items', id);
-        return commit(ctx, [write('inbox_items', { ...item, deleted_at: null, updated_at: ts })]);
+      if (kind !== 'event') {
+        const { table } = SIMPLE_KINDS[kind];
+        const row = await load(ctx, table, id);
+        return commit(ctx, [write(table, { ...row, deleted_at: null, updated_at: ts })]);
       }
       const event = await load(ctx, 'events', id);
       const reminders = event.deleted_at === null ? [] : await eventReminders(id, event.deleted_at);
@@ -121,10 +137,9 @@ export function createTrashRepository(ctx: RepoContext) {
         const reminders = event.deleted_at === null ? [] : await eventReminders(id, event.deleted_at);
         writes.push(write('events', { ...event, deleted_at: gone, updated_at: ts }));
         writes.push(...reminders.map((r) => write('reminders', { ...r, deleted_at: gone, updated_at: ts })));
-      } else if (kind === 'inbox') {
-        writes.push(
-          write('inbox_items', { ...(await load(ctx, 'inbox_items', id)), deleted_at: gone, updated_at: ts }),
-        );
+      } else if (kind !== 'icloud') {
+        const { table } = SIMPLE_KINDS[kind];
+        writes.push(write(table, { ...(await load(ctx, table, id)), deleted_at: gone, updated_at: ts }));
       } else {
         writes.push(
           write('trash_external', {
