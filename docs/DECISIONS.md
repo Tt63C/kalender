@@ -88,7 +88,7 @@ Format: Datum · Entscheidung · Begründung · geprüfte Version · Doku-Link.
   E-Mail-Templates „Magic link or OTP“ **und** „Confirm sign up“ müssen `{{ .Token }}` statt Link enthalten.
   Keine Magic Links → keine Associated Domains, `detectSessionInUrl: false`.
   Link: https://supabase.com/docs/guides/auth/auth-email-passwordless
-- **Session-Speicher iOS:** Muster „LargeSecureStore“ aus der Supabase-Expo-Anleitung (AES-256-CTR, Schlüssel im Keychain,
+- *(Ersetzt in Phase 2, siehe „Anmeldung übersteht Neuinstallation“.)* **Session-Speicher iOS:** Muster „LargeSecureStore“ aus der Supabase-Expo-Anleitung (AES-256-CTR, Schlüssel im Keychain,
   Chiffrat in AsyncStorage; pro Schreibvorgang neuer Schlüssel). Zufall über `expo-crypto.getRandomBytes` statt
   `react-native-get-random-values`. Web: Standard-`localStorage` von supabase-js.
   Link: https://supabase.com/docs/guides/getting-started/tutorials/with-expo-react-native
@@ -463,3 +463,15 @@ private Artifact „Kalender – Schrift & Look Vorschau“; gewählt wurde Vari
 
 Geprüft mit `APP_VARIANT=release npx expo config --type introspect`: keine Entitlements, alle Berechtigungstexte auf
 Deutsch, kein Mikrofon-Text. Die CI-Prüfung der `.entitlements`-Datei nach dem Prebuild bleibt die zweite Sicherung.
+
+### Anmeldung übersteht Neuinstallation (Wunsch, ersetzt „LargeSecureStore“ aus Phase 0)
+
+- **Problem:** Nach jeder Installation mit Sideloadly war der Schlüsselbund-Eintrag weg, die App-Daten blieben aber
+  erhalten. Ohne den Schlüssel war die verschlüsselte Sitzung unlesbar, die App verlangte nach jedem Build und alle
+  7 Tage beim Neusignieren einen neuen Code.
+- **Entscheidung (mit dir abgestimmt):** Die Sitzung liegt jetzt im Speicher der App (AsyncStorage), so wie alle
+  Termine. Den schützt iOS in der App-Sandbox mit Data Protection, andere Apps kommen nicht heran. Die
+  Supabase-Expo-Anleitung nennt AsyncStorage als Standard-Speicher.
+- **Übergang:** Eine alte verschlüsselte Sitzung wird beim ersten Lesen entschlüsselt, im Klartext gespeichert und ihr
+  Schlüssel gelöscht. Wer gerade angemeldet ist, bleibt angemeldet. Ohne Schlüssel (nach einer Neuinstallation)
+  muss man sich ein letztes Mal anmelden. `src/features/auth/session-storage.ts`, 5 Tests.
